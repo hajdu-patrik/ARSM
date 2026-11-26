@@ -32,7 +32,7 @@ var postgresDb = postgresServer.AddDatabase("AutoServiceDb");
 // RustFS-backed local object storage (replaced MinIO, withdrawn 2026-09); "minio" names kept for
 // config compatibility; image tag pinned like PostgreSQL's (see AppHost/CLAUDE.md, Runtime Anchors).
 var minio = builder.AddContainer("minio", "rustfs/rustfs")
-                   .WithImageTag("1.0.1")
+                   .WithImageTag("1.0.6")
                    .WithEnvironment("RUSTFS_ACCESS_KEY", minioUser)
                    .WithEnvironment("RUSTFS_SECRET_KEY", minioPassword)
                    .WithEnvironment("RUSTFS_CONSOLE_ENABLE", "true")

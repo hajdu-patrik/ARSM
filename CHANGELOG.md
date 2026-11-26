@@ -9,6 +9,16 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
 ## [Unreleased]
 
 ### Changed
+- Dependency round (2026-11-26, per `.claude/skills/dependency-upgrade`, OSV check per version, all 7+ days old): 12 WebUI
+  npm packages to their latest minor/patch (TanStack Query 5.108.1, i18next 27.2.2, react-i18next 18.0.3, React Router
+  8.5.2, Playwright 1.65.1, ESLint 10.15.0, typescript-eslint 8.73.0, lucide-react 1.76.0 and smaller ones),
+  `@rolldown/plugin-babel` 0.3.1 (only adds the opt-in `parallel` option), `AWSSDK.S3` 4.1.2, SkiaSharp 4.157.0,
+  `Scalar.AspNetCore` 3.0.2 (its only breaking change drops .NET 8 and 9) and RustFS 1.0.6 in the AppHost, CI, pre-push
+  and the local test kit. Waiting (younger than 7 days): PostgreSQL 18.7, Scalar 3.1+, `Azure.Storage.Blobs` 12.30.2,
+  `libphonenumber-csharp` 9.0.44. Still deferred by the owner: .NET 11 with its companion majors and Aspire 17;
+  `@babel/core` stays on 7. The red `api-http-sql` job of 2026-11-20 was a transient NuGet restore failure and passed on
+  a re-run. npm audit and `dotnet list package --vulnerable` report nothing.
+  _Dev time: ~15 min wall-clock (2026-11-26 21:49 to 22:04 +02:00). cost: not measured._
 - Deferred dependency round (2026-11-20, per `.claude/skills/dependency-upgrade`, OSV and web check per version): i18next
   27.1.1 with react-i18next 18.0.1 (major; the app already set `fallbackLng: false` and `escapeValue: false`, uses no
   `Trans` and no i18n mock), `AWSSDK.S3` 4.1.0 (brings `System.IO.Hashing` 11.0.0 and `AWSSDK.Extensions.Numerics`),

@@ -151,7 +151,7 @@ def ensure_base_services():
     if not exists("container", "arsm-tunnel-rustfs"):
         # -e wins over --env-file, so the console stays off even with an older rustfs.env.
         run(["docker", "run", "-d", "--name", "arsm-tunnel-rustfs", *common, "--env-file", str(HERE / "rustfs.env"),
-             "-e", "RUSTFS_CONSOLE_ENABLE=false", "-v", "arsm-tunnel-rustfs:/data", "rustfs/rustfs:1.0.1"])
+             "-e", "RUSTFS_CONSOLE_ENABLE=false", "-v", "arsm-tunnel-rustfs:/data", "rustfs/rustfs:1.0.6"])
     run(["docker", "start", "arsm-tunnel-postgres", "arsm-tunnel-rustfs"])
     return fresh
 
