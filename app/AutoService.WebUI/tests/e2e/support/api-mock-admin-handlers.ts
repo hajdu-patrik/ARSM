@@ -6,7 +6,7 @@ import { isAuthenticated } from './api-mock-authz';
 import { compareText, fulfillPaged } from './api-mock-paging';
 import { fulfillJson, fulfillNoContent } from './api-mock-response';
 
-/** Dispatches `/api/admin/*` mock requests: admin-only mechanic list, guarded delete and password reset. */
+/** Dispatches `/api/admin/*` mock requests: admin-only mechanic list, guarded delete, password reset and promotion. */
 export async function tryHandleAdminRoute(
   route: Route,
   method: string,
@@ -52,6 +52,12 @@ export async function tryHandleAdminRoute(
     return true;
   }
 
+  const promoteMatch = /^\/api\/admin\/mechanics\/(\d+)\/promote$/.exec(path);
+  if (promoteMatch && method === 'POST') {
+    await handlePromote(route, state, Number(promoteMatch[1]));
+    return true;
+  }
+
   const mechanicDeleteMatch = /^\/api\/admin\/mechanics\/(\d+)$/.exec(path);
   if (mechanicDeleteMatch && method === 'DELETE') {
     const personId = Number(mechanicDeleteMatch[1]);
@@ -83,6 +89,24 @@ export async function tryHandleAdminRoute(
   }
 
   return false;
+}
+
+/** `POST /api/admin/mechanics/{id}/promote`: 404 for an unknown mechanic, 403 for an admin, else the mechanic
+ * becomes an admin and the answer is 204. */
+async function handlePromote(route: Route, state: MockApiState, personId: number): Promise<void> {
+  const target = state.mechanics.find((mechanic) => mechanic.personId === personId);
+  if (!target) {
+    await fulfillJson(route, { detail: 'Mechanic not found.' }, 404);
+    return;
+  }
+
+  if (target.isAdmin) {
+    await fulfillJson(route, { detail: 'Mechanic is already an administrator.' }, 403);
+    return;
+  }
+
+  target.isAdmin = true;
+  await fulfillNoContent(route);
 }
 
 /** The ASP.NET Identity policy of the API (8 characters, non-alphanumeric, digit, lower, upper) with its default

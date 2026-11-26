@@ -16,7 +16,7 @@ E2E_DIR = ROOT / "app" / "AutoService.WebUI" / "tests" / "e2e"
 
 # Feature folder (WebUI-relative prefix) -> spec file names that exercise it.
 FEATURE_SPECS: dict[str, tuple[str, ...]] = {
-    "src/pages/Admin/": ("admin-register-edge", "admin-password-reset", "route-guards", "admin-roster", "admin-register-form", "admin-register-errors", "admin-layout-hu", "admin-roster-not-found"),
+    "src/pages/Admin/": ("admin-register-edge", "admin-password-reset", "route-guards", "admin-roster", "admin-register-form", "admin-register-errors", "admin-layout-hu", "admin-roster-not-found", "admin-promote"),
     "src/pages/ChangePassword/": ("forced-password-change", "settings-password", "route-guards"),
     "src/pages/CompanyResults/": ("company-results", "company-results-period", "company-results-states", "company-results-flow", "list-alignment", "hu-wording", "company-results-read-failure"),
     "src/pages/Customers/": ("customer-registry", "customer-vehicle-tile", "customer-delete-visibility", "auth-session", "quote-editor", "quote-status", "quote-list", "quote-header", "customer-create-edit", "customer-delete", "customer-list-states", "customer-history", "customer-layout-hu", "vehicle-form-create", "vehicle-form-edit", "vehicle-delete", "vehicle-deep-link", "pagination-registry", "quote-send-email-dialog", "vehicle-deep-link-refetch"),

@@ -1,99 +1,25 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyRound, Trash2 } from 'lucide-react';
+import { ShieldPlus, Trash2 } from 'lucide-react';
 import { useToastStore } from '../../../../store/toast.store';
-import type { MechanicListItem } from '../../../../services/admin/admin.service';
-import { HighlightedText } from '../../../../components/common/HighlightedText';
 import { ConfirmModal } from '../../../../components/common/ConfirmModal';
 import { Pagination } from '../../../../components/common/Pagination';
-import { MechanicAvatar } from '../../../Scheduler/components/shared/MechanicAvatar';
 import { buildMechanicDisplayName } from '../helpers';
 import { useMechanicListState } from '../useMechanicListState';
 import { useMechanicPasswordReset } from '../useMechanicPasswordReset';
+import { useMechanicPromotion } from '../useMechanicPromotion';
 import { MECHANIC_LIST_PAGE_SIZE } from '../constants';
 import { MechanicListToolbar } from './MechanicListToolbar';
 import { MechanicPasswordResetModal } from './MechanicPasswordResetModal';
+import { MechanicRow } from './MechanicRow';
 import {
   centeredLoadingWrapperClass,
-  compactInputSurfaceClass,
-  compactListPrimaryWrapTextClass,
-  compactListSecondaryTextClass,
-  defaultIconClass,
   emptyStateBoxClass,
   loadingSpinnerClass,
   mutedBodyTextClass,
-  rowHoverMotionClass,
 } from '../../../../utils/formStyles';
-import { mechanicDangerIconButtonClass, mechanicWarningIconButtonClass } from '../mechanicActionStyles';
 
-interface MechanicRowProps {
-  readonly mechanic: MechanicListItem;
-  readonly highlightQuery: string;
-  readonly canRemove: boolean;
-  readonly onResetPassword: (mechanic: MechanicListItem) => void;
-  readonly onDelete: (mechanic: MechanicListItem) => void;
-}
-
-/** One roster row: avatar, highlighted name and email, and the reset-password and delete actions. */
-function MechanicRow({ mechanic, highlightQuery, canRemove, onResetPassword, onDelete }: MechanicRowProps) {
-  const { t } = useTranslation();
-  const displayName = buildMechanicDisplayName(mechanic);
-
-  return (
-    <div
-      data-testid={`mechanic-row-${String(mechanic.personId)}`}
-      className={`relative flex min-w-0 items-start gap-3 px-4 py-3 max-[350px]:flex-wrap max-[350px]:gap-y-2 ${rowHoverMotionClass} hover:-translate-y-px sm:items-center ${compactInputSurfaceClass}`}
-    >
-      <MechanicAvatar
-        mechanicId={mechanic.personId}
-        fullName={displayName}
-        hasProfilePicture={Boolean(mechanic.hasProfilePicture)}
-        sizeClassName="h-9 w-9 text-xs"
-      />
-
-      <div className="min-w-0 flex-1">
-        <p className={compactListPrimaryWrapTextClass}>
-          <HighlightedText text={displayName} query={highlightQuery} />
-        </p>
-        <p className={compactListSecondaryTextClass} title={mechanic.email}>
-          <HighlightedText text={mechanic.email} query={highlightQuery} />
-        </p>
-      </div>
-
-      <div className="ml-auto flex shrink-0 items-center gap-1.5 self-start max-[350px]:basis-full max-[350px]:justify-end">
-        {!mechanic.isAdmin && (
-          <button
-            type="button"
-            onClick={() => {
-              onResetPassword(mechanic);
-            }}
-            title={t('admin.resetPassword')}
-            aria-label={t('admin.resetPassword')}
-            className={mechanicWarningIconButtonClass}
-          >
-            <KeyRound className={defaultIconClass} aria-hidden="true" />
-          </button>
-        )}
-
-        {canRemove && (
-          <button
-            type="button"
-            onClick={() => {
-              onDelete(mechanic);
-            }}
-            title={t('admin.deleteMechanic')}
-            aria-label={t('admin.deleteMechanic')}
-            className={mechanicDangerIconButtonClass}
-          >
-            <Trash2 className={defaultIconClass} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** Renders the admin mechanic roster: server-side search, fixed-size pages, and password reset and delete actions. */
+/** Renders the admin mechanic roster: server-side search, fixed-size pages, and promote, password reset and delete actions. */
 export const MechanicListSection = memo(function MechanicListSection() {
   const { t } = useTranslation();
   const showSuccessToast = useToastStore((state) => state.showSuccess);
@@ -122,6 +48,7 @@ export const MechanicListSection = memo(function MechanicListSection() {
     showSuccessToast,
   });
   const passwordReset = useMechanicPasswordReset({ showErrorToast, showSuccessToast, showWarningToast });
+  const promotion = useMechanicPromotion({ showErrorToast, showSuccessToast });
 
   const highlightQuery = searchTerm.trim();
 
@@ -154,6 +81,7 @@ export const MechanicListSection = memo(function MechanicListSection() {
                   mechanic={mechanic}
                   highlightQuery={highlightQuery}
                   canRemove={!mechanic.isAdmin && removableMechanicCount > 1}
+                  onPromote={promotion.openPromotion}
                   onResetPassword={passwordReset.openPasswordReset}
                   onDelete={openDeleteModal}
                 />
@@ -183,6 +111,27 @@ export const MechanicListSection = memo(function MechanicListSection() {
         onClose={passwordReset.closePasswordReset}
         onConfirm={passwordReset.confirmPasswordReset}
       />
+
+      <ConfirmModal
+        isOpen={promotion.promoteTarget !== null}
+        title={t('admin.promoteMechanicModalTitle')}
+        isBusy={promotion.isPromoting}
+        onClose={promotion.closePromotion}
+        onConfirm={promotion.confirmPromotion}
+        confirmLabel={t('admin.confirmPromote')}
+        busyLabel={t('admin.promotingMechanic')}
+        icon={ShieldPlus}
+        tone="primary"
+        confirmDisabled={!promotion.promoteTarget}
+        confirmTestId="mechanic-promote-confirm"
+      >
+        <p className={`break-words ${mutedBodyTextClass} [overflow-wrap:anywhere]`}>
+          {t('admin.promoteMechanicMessage', {
+            name: promotion.promoteTarget ? buildMechanicDisplayName(promotion.promoteTarget) : '',
+            email: promotion.promoteTarget?.email ?? '',
+          })}
+        </p>
+      </ConfirmModal>
 
       <ConfirmModal
         isOpen={deleteTarget !== null}

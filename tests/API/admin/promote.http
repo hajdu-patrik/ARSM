@@ -1,0 +1,144 @@
+# Admin promotion of a disposable mechanic: target rules, roster flag and the promoted login (non-admin 403 and 401: authz.http).
+# A promoted account cannot be deleted (403 for an admin target) or demoted over the API, so its row stays on non-disposable databases.
+
+@AutoService_ApiService_HostAddress = {{$processEnv AutoService_ApiService_HostAddress}}
+@WebUI_Origin = {{$processEnv ARSM_TEST_WEBUI_ORIGIN}}
+@AdminEmail = {{$processEnv ARSM_TEST_ADMIN_EMAIL}}
+@AdminPassword = {{$processEnv ARSM_TEST_ADMIN_PASSWORD}}
+@TestPassword = {{$processEnv ARSM_TEST_PASSWORD}}
+@RunId = {{$timestamp}}
+@PromoteEmail = admin.promote.{{RunId}}@example.test
+@UnknownMechanicId = 999999
+
+### [Setup][Promote] Clear any session cookie left by a previous file (204 or 401, not asserted)
+POST {{AutoService_ApiService_HostAddress}}/api/auth/logout
+Origin: {{WebUI_Origin}}
+
+###
+
+### [Setup][Promote] Login as admin (200 expected)
+# @name adminLogin
+POST {{AutoService_ApiService_HostAddress}}/api/auth/login
+Origin: {{WebUI_Origin}}
+Content-Type: application/json
+
+{ "email": "{{AdminEmail}}", "password": "{{AdminPassword}}" }
+
+{{
+  exports.CsrfToken = response.headers['set-cookie']?.find(c => c.startsWith('__Host-arsm-csrf-token='))?.match(/^__Host-arsm-csrf-token=([^;]+)/)?.[1];
+}}
+
+?? status == 200
+
+###
+
+### [Setup][Promote] Register the disposable mechanic that gets promoted (200 expected)
+# @name promoteMechanic
+POST {{AutoService_ApiService_HostAddress}}/api/auth/register
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+Content-Type: application/json
+
+{ "firstName": "Admin", "lastName": "Promote", "email": "{{PromoteEmail}}", "password": "{{TestPassword}}", "personType": "Mechanic", "specialization": "GasolineAndDiesel", "expertise": ["Engine"] }
+
+?? status == 200
+
+###
+
+### [Negative][Promote] Promoting the caller's own id is forbidden (403 expected, the caller is already an administrator)
+POST {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/{{adminLogin.personId}}/promote
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+
+?? status == 403
+?? js (response.parsedBody.detail === "Mechanic is already an administrator.") == true
+
+###
+
+### [Negative][Promote] Unknown mechanic id (404 expected)
+POST {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/{{UnknownMechanicId}}/promote
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+
+?? status == 404
+?? js (response.parsedBody.detail === "Mechanic not found.") == true
+
+###
+
+### [Positive][Promote] The mechanic is not an administrator before the promotion (200 expected, one match)
+GET {{AutoService_ApiService_HostAddress}}/api/admin/mechanics?search={{PromoteEmail}}
+
+?? status == 200
+?? js response.parsedBody.totalCount == 1
+?? js (response.parsedBody.items[0].personId == promoteMechanic.personId) == true
+?? js response.parsedBody.items[0].isAdmin == false
+
+###
+
+### [Positive][Promote] Admin promotes the mechanic (204 expected, no body)
+POST {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/{{promoteMechanic.personId}}/promote
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+
+?? status == 204
+
+###
+
+### [Positive][Promote] The roster now shows the mechanic as an administrator (200 expected)
+GET {{AutoService_ApiService_HostAddress}}/api/admin/mechanics?search={{PromoteEmail}}
+
+?? status == 200
+?? js response.parsedBody.totalCount == 1
+?? js (response.parsedBody.items[0].personId == promoteMechanic.personId) == true
+?? js response.parsedBody.items[0].isAdmin == true
+
+###
+
+### [Negative][Promote] A repeat promotion is forbidden (403 expected, already an administrator)
+POST {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/{{promoteMechanic.personId}}/promote
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+
+?? status == 403
+?? js (response.parsedBody.detail === "Mechanic is already an administrator.") == true
+
+###
+
+### [Positive][Promote] The promoted mechanic logs in again and now holds the admin role (200 expected)
+# @name promotedLogin
+POST {{AutoService_ApiService_HostAddress}}/api/auth/login
+Origin: {{WebUI_Origin}}
+Content-Type: application/json
+
+{ "email": "{{PromoteEmail}}", "password": "{{TestPassword}}" }
+
+{{
+  exports.CsrfToken = response.headers['set-cookie']?.find(c => c.startsWith('__Host-arsm-csrf-token='))?.match(/^__Host-arsm-csrf-token=([^;]+)/)?.[1];
+}}
+
+?? status == 200
+?? js response.parsedBody.isAdmin == true
+
+###
+
+### [Positive][Promote] The session check reports the administrator (200 expected)
+GET {{AutoService_ApiService_HostAddress}}/api/auth/validate
+
+?? status == 200
+?? js response.parsedBody.isAdmin == true
+
+###
+
+### [Positive][Promote] The promoted mechanic reaches the admin roster (200 expected)
+GET {{AutoService_ApiService_HostAddress}}/api/admin/mechanics
+
+?? status == 200
+
+###
+
+### [Setup][Promote] Logout the promoted mechanic (204 expected)
+POST {{AutoService_ApiService_HostAddress}}/api/auth/logout
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+
+?? status == 204

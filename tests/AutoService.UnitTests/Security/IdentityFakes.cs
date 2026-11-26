@@ -37,17 +37,26 @@ internal sealed class ScriptedUserStore : IUserStore<IdentityUser>
         => Task.FromResult<IdentityUser?>(null);
 }
 
-/** Finds the one scripted user (or none), is never an admin, and runs a side effect on every password write. */
-internal sealed class ScriptedUserManager(IdentityUser? user, Action? onPasswordWrite = null)
+/** Scripted user manager: one user (or none), an admin flag, a password-write hook and the role-add result. */
+internal sealed class ScriptedUserManager(
+    IdentityUser? user, Action? onPasswordWrite = null, bool isAdmin = false, IdentityResult? addToRoleResult = null)
     : UserManager<IdentityUser>(new ScriptedUserStore(), null!, null!, null!, null!, null!, null!, null!, NullLogger<UserManager<IdentityUser>>.Instance)
 {
     public List<string> Calls { get; } = [];
+
+    public List<string> AddedRoles { get; } = [];
 
     public override Task<IdentityUser?> FindByIdAsync(string userId) => Found(nameof(FindByIdAsync));
 
     public override Task<IdentityUser?> FindByEmailAsync(string email) => Found(nameof(FindByEmailAsync));
 
-    public override Task<bool> IsInRoleAsync(IdentityUser user, string role) => Task.FromResult(false);
+    public override Task<bool> IsInRoleAsync(IdentityUser user, string role) => Task.FromResult(isAdmin);
+
+    public override Task<IdentityResult> AddToRoleAsync(IdentityUser user, string role)
+    {
+        AddedRoles.Add(role);
+        return Task.FromResult(addToRoleResult ?? IdentityResult.Success);
+    }
 
     public override Task<IList<string>> GetRolesAsync(IdentityUser user) => Task.FromResult<IList<string>>(new List<string>());
 

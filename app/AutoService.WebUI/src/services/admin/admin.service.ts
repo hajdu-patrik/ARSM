@@ -73,6 +73,11 @@ export const adminService = {
     return response.data;
   },
 
+  /** Adds a mechanic to the Admin role via `POST /api/admin/mechanics/{id}/promote`; 403 when already admin, 404 when unknown. */
+  async promoteMechanic(personId: number): Promise<void> {
+    await apiClient.post(`/api/admin/mechanics/${String(personId)}/promote`, undefined, { skipErrorRedirect: true });
+  },
+
   /** Fetches the quote-PDF letterhead data via `GET /api/admin/company-profile`. */
   async getCompanyProfile(options?: SilentRequestOptions): Promise<CompanyProfileDto> {
     const response = await apiClient.get<CompanyProfileDto>('/api/admin/company-profile', {

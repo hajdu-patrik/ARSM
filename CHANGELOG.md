@@ -8,6 +8,23 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
 
 ## [Unreleased]
 
+### Added
+- Promote a mechanic to Admin (2026-11-26, owner request, so the thesis reviewer can get an admin account on arsm.hu):
+  `POST /api/admin/mechanics/{id}/promote` (AdminOnly, no body) adds the Identity `Admin` role. It answers 204, 404 for an
+  unknown mechanic or one without an account, 403 when the mechanic is already an admin (a concurrent promote included)
+  and 500 for any other Identity failure. No e-mail, no rate-limit policy, no schema change; the role applies at the
+  mechanic's next login or token refresh. Promotion only: there is no demotion, so a promoted account can no longer be
+  deleted or reset over the API. The Admin roster gets a promote button with a confirmation dialog on non-admin rows
+  (busy label "Előléptetés..." / "Promoting..."), an info-tone Admin badge on admin rows, and HU/EN texts; a 403 or 404
+  closes the dialog and refreshes the roster. The roster row moved into `MechanicRow.tsx`; a fused class name found
+  there (`max-[400px]:gap-y-2` glued to the hover transition) is fixed and proven by `admin-row-classes.spec.ts`.
+  Tests: xUnit `PromoteMechanicTests` and `AdminRouteAuthorizationTests`, HTTP `tests/API/admin/promote.http` plus the
+  promote cases in `admin/authz.http`, Playwright `admin-promote.spec.ts`. `validate.py` gate, 1427 unit tests, the HTTP
+  and SQL suites and the 7 new E2E tests green; the diff-selected E2E run hit the runner's 300 s timeout inside the chain
+  and was replaced by a direct run of the two new specs.
+  _Dev time: ~1 h 47 min wall-clock (2026-11-26 21:01 to 22:48 +01:00, one `arsm-chain` run resumed twice for owner
+  answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
+
 ### Changed
 - Dependency round (2026-11-26, per `.claude/skills/dependency-upgrade`, OSV check per version, all 7+ days old): 12 WebUI
   npm packages to their latest minor/patch (TanStack Query 5.108.1, i18next 27.2.2, react-i18next 18.0.3, React Router

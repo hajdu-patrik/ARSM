@@ -99,6 +99,32 @@ export class AdminPage {
     return this.page.getByTestId(`mechanic-row-${String(personId)}`);
   }
 
+  /** The promote-to-admin icon button of a roster row (absent on admin rows). */
+  promoteButton(personId: number): Locator {
+    return this.rosterRow(personId).getByRole('button', { name: 'Promote to admin' });
+  }
+
+  /** The admin badge of a roster row (present on admin rows only). */
+  adminBadge(personId: number): Locator {
+    return this.rosterRow(personId).getByTestId('mechanic-admin-badge');
+  }
+
+  promoteDialog(): Locator {
+    return this.page.getByRole('dialog', { name: 'Confirm promotion to admin' });
+  }
+
+  promoteConfirm(): Locator {
+    return this.page.getByTestId('mechanic-promote-confirm');
+  }
+
+  /** Opens the promotion dialog of a row and returns it. */
+  async openPromotion(personId: number): Promise<Locator> {
+    await this.promoteButton(personId).click();
+    const dialog = this.promoteDialog();
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+
   rosterRows(): Locator {
     return this.page.getByTestId(/^mechanic-row-/);
   }

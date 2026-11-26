@@ -1,5 +1,5 @@
 # AdminOnly gates every /api/admin/mechanics route before any lookup. The 403 cases aim at a real disposable mechanic, so
-# a broken gate would change it; afterwards it must still exist with its password and no forced change.
+# a broken gate would change it; afterwards it must still exist with its password, no forced change and no admin role.
 
 @AutoService_ApiService_HostAddress = {{$processEnv AutoService_ApiService_HostAddress}}
 @WebUI_Origin = {{$processEnv ARSM_TEST_WEBUI_ORIGIN}}
@@ -101,6 +101,15 @@ Content-Type: application/json
 
 ###
 
+### [Negative][Admin] Non-admin cannot promote a real mechanic (403 expected)
+POST {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/{{authzTarget.personId}}/promote
+Origin: {{WebUI_Origin}}
+X-CSRF-Token: {{CsrfToken}}
+
+?? status == 403
+
+###
+
 ### [Negative][Admin] The policy answers before the lookup, so an unknown id is 403 too (403 expected, not 404)
 DELETE {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/999999
 Origin: {{WebUI_Origin}}
@@ -143,6 +152,15 @@ Origin: {{WebUI_Origin}}
 Content-Type: application/json
 
 { "temporaryPassword": "{{TemporaryPassword}}" }
+
+?? status == 401
+
+###
+
+### [Negative][Admin] Unauthenticated promote mechanic (401 expected)
+# @no-cookie-jar
+POST {{AutoService_ApiService_HostAddress}}/api/admin/mechanics/{{authzTarget.personId}}/promote
+Origin: {{WebUI_Origin}}
 
 ?? status == 401
 
@@ -197,6 +215,7 @@ GET {{AutoService_ApiService_HostAddress}}/api/admin/mechanics?search={{TargetEm
 ?? status == 200
 ?? js response.parsedBody.totalCount == 1
 ?? js (response.parsedBody.items[0].personId == authzTarget.personId) == true
+?? js response.parsedBody.items[0].isAdmin == false
 
 ###
 
