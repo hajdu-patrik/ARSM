@@ -16,8 +16,9 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   `Scalar.AspNetCore` 3.0.2 (its only breaking change drops .NET 8 and 9) and RustFS 1.0.6 in the AppHost, CI, pre-push
   and the local test kit. Waiting (younger than 7 days): PostgreSQL 18.7, Scalar 3.1+, `Azure.Storage.Blobs` 12.30.2,
   `libphonenumber-csharp` 9.0.44. Still deferred by the owner: .NET 11 with its companion majors and Aspire 17;
-  `@babel/core` stays on 7. The red `api-http-sql` job of 2026-11-20 was a transient NuGet restore failure and passed on
-  a re-run. npm audit and `dotnet list package --vulnerable` report nothing.
+  `@babel/core` stays on 7. npm audit and `dotnet list package --vulnerable` report nothing. The `api-http-sql` CI job
+  failed its NuGet restore (NU1100) whenever the package cache missed: that runner saw a `nuget.org` source that the
+  URL-keyed source mapping in `app/nuget.config` excluded, so the source and its mapping now use the `nuget.org` key.
   _Dev time: ~15 min wall-clock (2026-11-26 21:49 to 22:04 +02:00). cost: not measured._
 - Deferred dependency round (2026-11-20, per `.claude/skills/dependency-upgrade`, OSV and web check per version): i18next
   27.1.1 with react-i18next 18.0.1 (major; the app already set `fallbackLng: false` and `escapeValue: false`, uses no
