@@ -11,6 +11,7 @@
 - Deployment kits: `deploy` (Azure production `https://arsm.hu`: `deploy/docs/deployment-azure.md`; local test
   instance, kit `deploy/local-test`, removed on 2026-11-13 and kept only as a kit: `deploy/docs/deployment-local-test.md`).
   Only placeholder `*.example` templates of the kit's secret files are tracked.
+  Azure runs only on the free Azure for Students credit, never on the owner's own money (rule in `deploy/CLAUDE.md`).
 
 ## Model Selection (Auto)
 

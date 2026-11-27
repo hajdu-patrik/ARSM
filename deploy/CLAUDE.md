@@ -25,6 +25,9 @@
   `ARSM_MAIL_REPLY_TO` and `ARSM_MAIL_DOMAIN_LINKED` (default `false`: the endpoint stays empty and the API keeps its
   no-op sender until the domain's DNS records are verified; section 6 of `docs/deployment-azure.md`). The test
   instance and development send no mail.
+- Azure runs only on the free Azure for Students credit and free-service list (owner decision, 2026-11-27): never
+  upgrade to Pay-As-You-Go, add a payment method or choose a resource/SKU the credit does not cover; when the credit
+  runs out, Azure use ends instead of being paid for.
 - The two gate tokens differ: `GATE_TOKEN` (teszt) and `ARSM_PROD_GATE_TOKEN` (production).
 - One host name serves the WebUI and the API because the CSRF cookie is host-only: the API has no public ingress,
   Nginx is the single entry and the gate sits in front of it.
