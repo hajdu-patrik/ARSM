@@ -118,9 +118,9 @@
 - Use `python scripts/run-local-test-suite.py [all|playwright|http|sql]`.
 - Runner loads local secrets (`.secrets`, `tests/.env`) and writes sanitized summary to `tests/.artifacts/test-suite-summary.json`.
 - Runner child commands default to a 300-second timeout; use `ARSM_TEST_COMMAND_TIMEOUT_SECONDS` only for slower local runs.
-- `python scripts/pre-push.py [--skip-e2e] [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`
+- `python scripts/pre-push.py [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`
   is the mandatory pre-push gate (hook install: `git config core.hooksPath .githooks`; the hook runs every
-  stage). Its HTTP and SQL stage runs this runner on a disposable stack
+  stage but e2e, which runs only with `--only e2e`; owner decision, 2026-11-27, because it took too long). Its HTTP and SQL stage runs this runner on a disposable stack
   (`arsm-prepush-postgres`, `arsm-prepush-s3`) with the local secrets; it never touches the dev database or `arsm-tunnel-*`.
 - Never publish raw `.env`, `.secrets`, tokens, cookies, or unsanitized logs.
 

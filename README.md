@@ -88,8 +88,8 @@ How a change goes out:
 
 1. **Develop and check.** Work on a local branch, run `python scripts/validate.py`, add a `CHANGELOG.md` entry, then
    bring the commit onto `main`. The remote holds only `main`.
-2. **Push.** `git push origin main` first runs the pre-push gate (validate, backend, frontend, E2E, HTTP
-   and SQL suites on throwaway containers). If the test instance is set up again, the scheduled task of its kit
+2. **Push.** `git push origin main` first runs the pre-push gate (validate, backend, frontend, HTTP
+   and SQL suites on throwaway containers; E2E only with `python scripts/pre-push.py --only e2e`, CI still runs it). If the test instance is set up again, the scheduled task of its kit
    (`deploy/local-test/deploy.py`, every 5 minutes) then sees the new commit, backs up the test database, builds the API
    and web images from that commit (`git archive`), recreates the two app containers and waits until `/` and `/alive`
    answer. The API applies new migrations at startup, so that instance runs the new version within a few minutes.

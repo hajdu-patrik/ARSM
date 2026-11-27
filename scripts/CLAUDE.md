@@ -47,8 +47,9 @@
   Exit 0 pass, 1 fail, 2 git error; report `tests/.artifacts/validate-summary.json`. Timeout per command:
   `ARSM_VALIDATE_TIMEOUT_SECONDS` (default 300).
 - `pre-push.py` (helpers in `scripts/prepush/`): the local pre-push gate run by `.githooks/pre-push`
-  (install: `git config core.hooksPath .githooks`; the hook always runs every stage). Usage:
-  `python scripts/pre-push.py [--skip-e2e] [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`.
+  (install: `git config core.hooksPath .githooks`; the hook runs every stage but e2e, which runs only with
+  `--only e2e`; owner decision, 2026-11-27). Usage:
+  `python scripts/pre-push.py [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`.
   Stages, fail fast: validate (`validate.py --all --security`), backend (the tests/Scripts unittest suite, locked restore, build, test, EF
   pending-model check), frontend (`npm ci` only when `node_modules` is missing or an installed entry of its hidden
   `node_modules/.package-lock.json` differs from `package-lock.json` (`prepush/frontend.py` `needs_install`; lock-only optional or

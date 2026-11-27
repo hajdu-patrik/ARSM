@@ -32,25 +32,28 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(list(cli.STAGES), list(STAGE_NAMES))
         self.assertTrue(all(callable(function) for function in cli.STAGES.values()))
 
-    def test_default_runs_every_stage_in_order(self) -> None:
-        self.assertEqual(self.select(), list(STAGE_NAMES))
+    def test_default_runs_every_stage_but_e2e_in_order(self) -> None:
+        self.assertEqual(self.select(), ["validate", "backend", "frontend", "api-suites"])
+
+    def test_skip_e2e_flag_is_gone(self) -> None:
+        with captured(), self.assertRaises(SystemExit) as raised:
+            cli.build_parser().parse_args(["--skip-e2e"])
+        self.assertEqual(raised.exception.code, 2)
 
     def test_only_selects_a_single_stage(self) -> None:
         for name in STAGE_NAMES:
             with self.subTest(name=name):
                 self.assertEqual(self.select("--only", name), [name])
 
-    def test_skip_flags_remove_their_stage(self) -> None:
-        self.assertEqual(self.select("--skip-e2e"), ["validate", "backend", "frontend", "api-suites"])
-        self.assertEqual(self.select("--skip-api-suites"), ["validate", "backend", "frontend", "e2e"])
-        self.assertEqual(self.select("--skip-e2e", "--skip-api-suites"), ["validate", "backend", "frontend"])
+    def test_skip_api_suites_removes_its_stage(self) -> None:
+        self.assertEqual(self.select("--skip-api-suites"), ["validate", "backend", "frontend"])
 
-    def test_skip_flags_apply_after_only(self) -> None:
-        self.assertEqual(self.select("--only", "backend", "--skip-e2e"), ["backend"])
+    def test_skip_flag_applies_after_only(self) -> None:
+        self.assertEqual(self.select("--only", "backend", "--skip-api-suites"), ["backend"])
 
     def test_nothing_left_to_run_is_a_usage_error(self) -> None:
         with captured() as (_, err), self.assertRaises(SystemExit) as raised:
-            self.select("--only", "e2e", "--skip-e2e")
+            self.select("--only", "api-suites", "--skip-api-suites")
         self.assertEqual(raised.exception.code, 2)
         self.assertIn("no stage left to run", err.getvalue())
 

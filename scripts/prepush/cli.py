@@ -20,25 +20,24 @@ STAGES: dict[str, Callable[[Context], StageOutcome]] = {
     "e2e": stages.e2e,
     "api-suites": api_suites.run,
 }
+DEFAULT_STAGES = tuple(name for name in STAGE_NAMES if name != "e2e")
 EXIT_PASS, EXIT_FAIL, EXIT_SETUP, EXIT_INTERRUPTED = 0, 1, 2, 130
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pre-push.py",
-        description="Mandatory local pre-push gate that mirrors CI; the git hook always runs every stage. "
-        f"Stages in order: {', '.join(STAGE_NAMES)}. Exit 0 pass, 1 failure, 2 setup error, 130 interrupted.",
+        description="Mandatory local pre-push gate that mirrors CI; the git hook runs every stage but e2e. "
+        f"Stages in order: {', '.join(STAGE_NAMES)}; e2e runs only with --only e2e. "
+        "Exit 0 pass, 1 failure, 2 setup error, 130 interrupted.",
     )
-    parser.add_argument("--skip-e2e", action="store_true", help="Skip the e2e stage.")
     parser.add_argument("--skip-api-suites", action="store_true", help="Skip the api-suites stage (HTTP and SQL on the disposable stack).")
     parser.add_argument("--only", choices=STAGE_NAMES, help="Run only this stage.")
     return parser
 
 
 def select_stages(args: argparse.Namespace, parser: argparse.ArgumentParser) -> list[str]:
-    names = [args.only] if args.only else list(STAGE_NAMES)
-    if args.skip_e2e:
-        names = [name for name in names if name != "e2e"]
+    names = [args.only] if args.only else list(DEFAULT_STAGES)
     if args.skip_api_suites:
         names = [name for name in names if name != "api-suites"]
     if not names:

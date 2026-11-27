@@ -26,6 +26,10 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
 
 ### Changed
+- Pre-push gate without E2E by default (2026-11-27, owner decision, because the Playwright stage took more than 30
+  minutes): `scripts/pre-push.py` and so the git hook run validate, backend, frontend and api-suites; E2E runs only with
+  `python scripts/pre-push.py --only e2e`, and CI still runs it. The `--skip-e2e` flag is removed.
+  _Dev time: ~10 min wall-clock. cost: not measured._
 - Dependency round (2026-11-26, per `.claude/skills/dependency-upgrade`, OSV check per version, all 7+ days old): 12 WebUI
   npm packages to their latest minor/patch (TanStack Query 5.108.1, i18next 27.2.2, react-i18next 18.0.3, React Router
   8.5.2, Playwright 1.65.1, ESLint 10.15.0, typescript-eslint 8.73.0, lucide-react 1.76.0 and smaller ones),
