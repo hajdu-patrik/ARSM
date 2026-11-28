@@ -26,6 +26,18 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
 
 ### Changed
+- Diff-scoped E2E in CI and in the pre-push gate, HTTP and SQL suites only locally (2026-11-28, owner decision, to cut
+  GitHub Actions time; replaces the 2026-11-27 entry below): the `changes` job of `tests.yml` runs
+  `scripts/select-e2e-specs.py --base <last passing sha>` and hands the result to `e2e-playwright` as `e2e_specs`. An
+  empty selection skips the job, `ALL` or an unknown base runs the full suite, a list runs only those specs. The
+  `api-http-sql` CI job and the `api_suites` group of `scripts/ci-changes.py` are gone, so `scripts/`, `tests/API/` and
+  `tests/Database/` changes start no heavy CI job; those suites run in the pre-push `api-suites` stage. The default
+  `scripts/pre-push.py` run (the git hook) includes the `e2e` stage again, which runs only the affected specs and
+  nothing without a WebUI change; `--skip-e2e` is back. The selector diff uses `--no-renames` (blobless CI clone).
+  `dotnet.yml` jobs and the production deploy (no tests, no CI check) are unchanged. `validate.py` gate and the 502
+  `tests/Scripts` unit tests green; the changed workflow has not run on GitHub yet.
+  _Dev time: ~6 min wall-clock (2026-11-28 10:52 to 10:58 +01:00, one `arsm-chain` run). ~$0.33 (sonnet on every
+  package and review, output-token-only estimate of 33k tokens; excludes input and cache tokens)._
 - Pre-push gate without E2E by default (2026-11-27, owner decision, because the Playwright stage took more than 30
   minutes): `scripts/pre-push.py` and so the git hook run validate, backend, frontend and api-suites; E2E runs only with
   `python scripts/pre-push.py --only e2e`, and CI still runs it. The `--skip-e2e` flag is removed.

@@ -1,4 +1,4 @@
-"""API-suites stage: HTTP and SQL suites on a disposable stack, a local mirror of tests.yml api-http-sql."""
+"""API-suites stage: HTTP and SQL suites on a disposable stack; CI no longer runs them."""
 
 from __future__ import annotations
 

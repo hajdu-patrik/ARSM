@@ -57,7 +57,7 @@ SPEC_PATTERN = re.compile(r"^tests/e2e/([\w-]+)\.spec\.ts$")
 def changed_webui_files(base: str) -> list[str]:
     """WebUI-relative paths changed against `base`, untracked files included."""
     outputs = []
-    for args in (("diff", "--name-only", base), ("ls-files", "--others", "--exclude-standard")):
+    for args in (("diff", "--name-only", "--no-renames", base), ("ls-files", "--others", "--exclude-standard")):
         completed = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
         if completed.returncode != 0:
             raise RuntimeError(f"git {' '.join(args)} failed")

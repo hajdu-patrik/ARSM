@@ -27,7 +27,6 @@ jobs:
     outputs:
       webui: ${{ steps.diff.outputs.webui }}
       backend: ${{ steps.diff.outputs.backend }}
-      api_suites: ${{ steps.diff.outputs.api_suites }}
 
     steps:
     - uses: actions/checkout@v7

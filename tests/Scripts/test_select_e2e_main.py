@@ -27,12 +27,12 @@ class ChangedWebuiFilesTests(unittest.TestCase):
         with mock.patch.object(select.subprocess, "run", side_effect=lambda *a, **k: next(outputs)) as run:
             files = select.changed_webui_files("origin/main")
         self.assertEqual(files, ["src/a.ts", "src/b.ts", "tests/e2e/c.spec.ts"])
-        self.assertEqual(run.call_args_list[0].args[0], ["git", "diff", "--name-only", "origin/main"])
+        self.assertEqual(run.call_args_list[0].args[0], ["git", "diff", "--name-only", "--no-renames", "origin/main"])
         self.assertEqual(run.call_args_list[1].args[0], ["git", "ls-files", "--others", "--exclude-standard"])
 
     def test_git_failure_raises(self) -> None:
         with mock.patch.object(select.subprocess, "run", return_value=completed(128)):
-            with self.assertRaisesRegex(RuntimeError, "git diff --name-only HEAD failed"):
+            with self.assertRaisesRegex(RuntimeError, "git diff --name-only --no-renames HEAD failed"):
                 select.changed_webui_files("HEAD")
 
 

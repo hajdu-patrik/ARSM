@@ -70,7 +70,7 @@ Az AppHost elindítja a PostgreSQL-t, a RustFS-t, az API-t és a Vite fejlesztő
 | Unit tesztek | `dotnet test` az `app/` mappában |
 
 Minden push lefuttatja a push előtti kaput; a GitHub Actions megismétli (`.github/workflows/`), a nehéz jobokat csak
-azokra az útvonalakra, amelyeket a változás érint. A tesztjelentések szűrt formában a `tests/.artifacts/` mappába kerülnek.
+azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez kiválasztott spec-eket futtatja, a HTTP- és SQL-tesztek csak helyben futnak. A tesztjelentések szűrt formában a `tests/.artifacts/` mappába kerülnek.
 
 ## Környezetek és kiadás
 
@@ -90,7 +90,7 @@ pusszal véget ér.
 1. **Fejlesztés és ellenőrzés.** Helyi ágon dolgozol, lefuttatod a `python scripts/validate.py`-t, beírod a
    `CHANGELOG.md` bejegyzést, majd a commit a `main`-re kerül. A távoli repóban csak a `main` létezik.
 2. **Push.** A `git push origin main` előbb lefuttatja a push előtti kaput (validate, backend, frontend,
-   HTTP- és SQL-tesztek eldobható konténereken; E2E csak a `python scripts/pre-push.py --only e2e` paranccsal, a CI továbbra is futtatja). Ha a tesztpéldány újra fel van állítva, a csomagjának ütemezett
+   a diff által érintett E2E spec-ek, HTTP- és SQL-tesztek eldobható konténereken). Ha a tesztpéldány újra fel van állítva, a csomagjának ütemezett
    feladata (`deploy/local-test/deploy.py`, 5 percenként) ezután észreveszi az új commitot, menti a tesztadatbázist, a
    commitból (`git archive`) megépíti az API- és a webes képet, újraindítja a két alkalmazáskonténert, és megvárja, hogy
    a `/` és az `/alive` válaszoljon. Az új migrációkat az API induláskor alkalmazza, így pár percen belül az új verzió

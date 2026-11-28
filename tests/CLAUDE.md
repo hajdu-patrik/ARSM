@@ -83,7 +83,7 @@
   `vite preview` with 4 workers (`PLAYWRIGHT_WEB_SERVER_COMMAND` and `PLAYWRIGHT_WORKERS` in `tests.yml`), so the real CSP applies there. For a change, prefer
   `python scripts/select-e2e-specs.py --run`: it runs only the specs the diff affects through the runner
   and falls back to the full suite for any shared file.
-- `python scripts/pre-push.py` (pre-push hook, installed with `git config core.hooksPath .githooks`) runs the HTTP and SQL suites through this runner on a disposable stack; `git push --no-verify` is an exception only.
+- `python scripts/pre-push.py` (pre-push hook, installed with `git config core.hooksPath .githooks`) runs the diff-scoped E2E specs and the HTTP and SQL suites through this runner (the latter on a disposable stack); CI runs only the selected E2E specs and no HTTP or SQL suite; `git push --no-verify` is an exception only.
 - Use `tests/.artifacts/test-suite-summary.json` as sanitized AI-readable source.
 - Never publish raw `.env`, `.secrets`, tokens, cookies, absolute paths, or unsanitized logs.
 

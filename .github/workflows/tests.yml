@@ -27,7 +27,7 @@ jobs:
     outputs:
       webui: ${{ steps.diff.outputs.webui }}
       backend: ${{ steps.diff.outputs.backend }}
-      api_suites: ${{ steps.diff.outputs.api_suites }}
+      e2e_specs: ${{ steps.e2e.outputs.e2e_specs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -43,12 +43,26 @@ jobs:
       run: |
         base="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""' || true)"
         python3 scripts/ci-changes.py --base "$base" | tee -a "$GITHUB_OUTPUT"
+        echo "base=$base" >> "$GITHUB_OUTPUT"
+
+    # Empty selection skips the E2E job, ALL runs the full suite; an unknown base or a selector failure means ALL.
+    - name: Select the E2E specs for the diff
+      id: e2e
+      shell: bash
+      env:
+        BASE: ${{ steps.diff.outputs.base }}
+      run: |
+        specs=ALL
+        if [ -n "$BASE" ]; then
+          specs="$(python3 scripts/select-e2e-specs.py --base "$BASE")" || specs=ALL
+        fi
+        echo "e2e_specs=$specs" | tee -a "$GITHUB_OUTPUT"
 
   # Playwright E2E on the production bundle through vite preview; tests/e2e/support/api-mocks.ts answers
   # every /api/** call, so no backend or secret is needed and the API URL below is never contacted.
   e2e-playwright:
     needs: changes
-    if: needs.changes.outputs.webui == 'true'
+    if: needs.changes.outputs.webui == 'true' && needs.changes.outputs.e2e_specs != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -90,8 +104,16 @@ jobs:
     - name: Build the production bundle
       run: npx vite build
 
+    # ALL runs the full suite; otherwise only the specs selected for the diff (paths relative to this directory).
     - name: Run E2E suite
-      run: npm run e2e
+      env:
+        E2E_SPECS: ${{ needs.changes.outputs.e2e_specs }}
+      run: |
+        if [ "$E2E_SPECS" = "ALL" ]; then
+          npm run e2e
+        else
+          npm run e2e -- $E2E_SPECS
+        fi
 
     - name: Upload Playwright report
       if: failure()
@@ -101,179 +123,4 @@ jobs:
         path: |
           app/AutoService.WebUI/playwright-report
           app/AutoService.WebUI/test-results
-        retention-days: 7
-
-  # HTTP and SQL suites against PostgreSQL + RustFS containers and the API (Development) on an empty database:
-  # a per-run admin is bootstrapped, the _setup step creates the fixtures, and every credential is generated per run and masked.
-  api-http-sql:
-    needs: changes
-    if: needs.changes.outputs.api_suites == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      API_URL: https://localhost:5200
-      WEBUI_ORIGIN: https://localhost:5173
-      POSTGRES_IMAGE: postgres:18.6
-      S3_IMAGE: rustfs/rustfs:1.0.6
-
-    steps:
-    - uses: actions/checkout@v7
-
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: 10.0.x
-        cache: true
-        cache-dependency-path: app/**/packages.lock.json
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: 26
-
-    - name: Setup Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: '3.14'
-
-    - name: Generate throwaway credentials
-      shell: bash
-      run: |
-        # Upper, lower, digit and symbol so every value passes the Identity password policy.
-        gen() { echo "Ci$(openssl rand -hex 12)Aa1!"; }
-        for name in POSTGRES_PASSWORD S3_SECRET_KEY ADMIN_PASSWORD \
-                    MECHANIC_PASSWORD MECHANIC_NEW_PASSWORD TEST_PASSWORD WRONG_PASSWORD SQL_READER_PASSWORD; do
-          value="$(gen)"
-          echo "::add-mask::$value"
-          echo "$name=$value" >> "$GITHUB_ENV"
-        done
-        # The API rejects a JWT signing secret shorter than 32 bytes (HMAC-SHA256 minimum).
-        jwt="$(openssl rand -hex 32)"
-        echo "::add-mask::$jwt"
-        echo "JWT_SECRET=$jwt" >> "$GITHUB_ENV"
-        echo "S3_ACCESS_KEY=ci$(openssl rand -hex 6)" >> "$GITHUB_ENV"
-
-    - name: Start PostgreSQL and RustFS
-      shell: bash
-      run: |
-        docker run -d --name arsm-postgres -p 50000:5432 \
-          -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" "$POSTGRES_IMAGE"
-        docker run -d --name arsm-s3 -p 9000:9000 \
-          -e RUSTFS_ACCESS_KEY="$S3_ACCESS_KEY" -e RUSTFS_SECRET_KEY="$S3_SECRET_KEY" \
-          "$S3_IMAGE"
-        for i in $(seq 1 60); do
-          docker exec arsm-postgres pg_isready -U postgres >/dev/null 2>&1 \
-            && curl -sf http://localhost:9000/health >/dev/null && exit 0
-          sleep 2
-        done
-        echo "PostgreSQL or RustFS did not become ready" >&2
-        exit 1
-
-    # The Python checks verify TLS, so the dev certificate joins the runner's system trust store.
-    - name: Create and trust the HTTPS development certificate
-      shell: bash
-      run: |
-        dotnet dev-certs https
-        dotnet dev-certs https --export-path "$RUNNER_TEMP/aspnet-dev.crt" --format PEM --no-password
-        sudo cp "$RUNNER_TEMP/aspnet-dev.crt" /usr/local/share/ca-certificates/aspnet-dev.crt
-        sudo update-ca-certificates
-        rm -f "$RUNNER_TEMP/aspnet-dev.key"
-
-    - name: Start the API (Development, empty database, bootstrap admin)
-      shell: bash
-      working-directory: app
-      env:
-        ConnectionStrings__AutoServiceDb: Host=localhost;Port=50000;Database=AutoServiceDb;Username=postgres;Password=${{ env.POSTGRES_PASSWORD }}
-        JwtSettings__Secret: ${{ env.JWT_SECRET }}
-        Bootstrap__Admin__Email: ci.admin@example.test
-        Bootstrap__Admin__Password: ${{ env.ADMIN_PASSWORD }}
-        Bootstrap__Admin__FirstName: CI
-        Bootstrap__Admin__LastName: Admin
-        Bootstrap__Admin__Specialization: All
-        Bootstrap__Admin__Expertise__0: Engine
-        ObjectStorage__ServiceUrl: http://localhost:9000
-        ObjectStorage__AccessKeyId: ${{ env.S3_ACCESS_KEY }}
-        ObjectStorage__SecretAccessKey: ${{ env.S3_SECRET_KEY }}
-        ObjectStorage__AutoCreateBucket: "true"
-        CompanyProfile__Name: ARSM CI
-        CompanyProfile__AddressLine: Muegyetem rakpart 3
-        CompanyProfile__PostalCode: "1111"
-        CompanyProfile__City: Budapest
-        CompanyProfile__TaxNumber: 00000000-0-00
-        CompanyProfile__PhoneNumber: "+3610000000"
-        CompanyProfile__Email: ci@example.test
-        PGGSSENCMODE: disable
-      run: |
-        dotnet restore --locked-mode
-        nohup dotnet run --project AutoService.ApiService --launch-profile https > "$RUNNER_TEMP/api.log" 2>&1 &
-        for i in $(seq 1 90); do
-          curl -skf "$API_URL/health" >/dev/null && exit 0
-          sleep 2
-        done
-        tail -n 80 "$RUNNER_TEMP/api.log"
-        exit 1
-
-    - name: Create the read-only SQL test account
-      shell: bash
-      run: |
-        docker exec -i arsm-postgres psql -U postgres -d AutoServiceDb -v ON_ERROR_STOP=1 <<SQL
-        CREATE ROLE ai_agent_test_user LOGIN PASSWORD '$SQL_READER_PASSWORD';
-        GRANT CONNECT ON DATABASE "AutoServiceDb" TO ai_agent_test_user;
-        GRANT USAGE ON SCHEMA public TO ai_agent_test_user;
-        GRANT SELECT ON ALL TABLES IN SCHEMA public TO ai_agent_test_user;
-        SQL
-
-    - name: Run HTTP and SQL suites
-      shell: bash
-      env:
-        AutoService_ApiService_HostAddress: ${{ env.API_URL }}
-        ARSM_TEST_WEBUI_ORIGIN: ${{ env.WEBUI_ORIGIN }}
-        # The bootstrap admin of the API step above (Data/AdminBootstrapInitializer).
-        ARSM_TEST_ADMIN_EMAIL: ci.admin@example.test
-        ARSM_TEST_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
-        # Fixture customer; tests/API/_setup/ensure-test-fixtures.http creates it with its vehicles, catalog rows and anchor quote.
-        ARSM_TEST_CUSTOMER_EMAIL: ci.customer@example.test
-        # Plain mechanic account, provisioned by tests/API/_setup/ensure-test-accounts.http.
-        ARSM_TEST_MECHANIC_EMAIL: ci.mechanic@example.test
-        ARSM_TEST_MECHANIC_PASSWORD: ${{ env.MECHANIC_PASSWORD }}
-        ARSM_TEST_MECHANIC_NEW_PASSWORD: ${{ env.MECHANIC_NEW_PASSWORD }}
-        ARSM_TEST_PASSWORD: ${{ env.TEST_PASSWORD }}
-        ARSM_TEST_WRONG_PASSWORD: ${{ env.WRONG_PASSWORD }}
-        ARSM_SQL_TEST_CONTAINER: arsm-postgres
-        # The whole httpyac run is one child command; local runs already needed more than the 300 s default.
-        ARSM_TEST_COMMAND_TIMEOUT_SECONDS: "900"
-      run: |
-        # psql runs inside the container, so the connection string addresses its own port 5432.
-        export ARSM_MCP_POSTGRES_CONNECTION_STRING="postgresql://ai_agent_test_user:${SQL_READER_PASSWORD}@localhost:5432/AutoServiceDb"
-        python scripts/run-local-test-suite.py http sql
-
-    - name: Show API log on failure
-      if: failure()
-      run: tail -n 120 "$RUNNER_TEMP/api.log"
-
-    # Annotations are readable on the run page without opening the log; the summary is already sanitized.
-    - name: Annotate failed test requests
-      if: failure()
-      shell: python
-      run: |
-        import json, pathlib
-        path = pathlib.Path("tests/.artifacts/test-suite-summary.json")
-        results = json.loads(path.read_text(encoding="utf-8"))["results"] if path.exists() else []
-        for suite in results:
-            details = suite.get("details", {})
-            counts = {k: v for k, v in details.items() if isinstance(v, (int, bool))}
-            print(f"::warning title={suite['name']} {suite['status']}::{counts}")
-            for failure in details.get("failedHttpRequests", [])[:8]:
-                where = str(failure.get("file", "")).split("tests")[-1]
-                print(f"::error title={failure.get('actualStatus')} {where}:{failure.get('line')}::{failure.get('title')} {failure.get('failedTests')}")
-            tail = [line for line in suite.get("output_tail", []) if "error" in line.lower()][-3:]
-            for line in tail:
-                print(f"::warning title={suite['name']} output::{line[:300]}")
-
-    - name: Upload sanitized test summary
-      if: always()
-      uses: actions/upload-artifact@v7
-      with:
-        name: test-suite-summary
-        path: tests/.artifacts/test-suite-summary.json
         retention-days: 7

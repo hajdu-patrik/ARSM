@@ -84,10 +84,11 @@ class E2eStageTests(StageHarness):
 
 
 class WorkflowParityTests(unittest.TestCase):
-    def test_gate_images_match_the_tests_workflow(self) -> None:
+    def test_tests_workflow_has_no_api_job_and_selects_e2e_specs(self) -> None:
         text = (WORKFLOWS / "tests.yml").read_text(encoding="utf-8")
-        self.assertEqual(re.search(r"^\s*POSTGRES_IMAGE:\s*(\S+)", text, re.MULTILINE).group(1), constants.POSTGRES_IMAGE)
-        self.assertEqual(re.search(r"^\s*S3_IMAGE:\s*(\S+)", text, re.MULTILINE).group(1), constants.S3_IMAGE)
+        self.assertNotIn("api-http-sql", text)
+        self.assertNotIn("api_suites", text)
+        self.assertIn("scripts/select-e2e-specs.py --base", text)
 
     def test_ci_build_origins_match_the_dotnet_workflow(self) -> None:
         text = (WORKFLOWS / "dotnet.yml").read_text(encoding="utf-8")

@@ -74,7 +74,10 @@
 - Every push must pass `python scripts/pre-push.py` via the `.githooks/pre-push` hook before CI runs.
   Install it once with `git config core.hooksPath .githooks`; `git push --no-verify` is an exception
   only. The CI repo gate is `python scripts/validate.py --all --skip-build`; it runs on every push, the heavy CI
-  jobs only on the paths `scripts/ci-changes.py` maps to them.
+  jobs only on the paths `scripts/ci-changes.py` maps to them. CI E2E runs only the specs
+  `scripts/select-e2e-specs.py` selects for the diff from the last passing base (skipped when empty, full suite on
+  ALL or an unknown base); the HTTP and SQL suites run only locally in the pre-push `api-suites` stage, and the
+  production deploy runs no tests and checks no CI.
 - Skipping the workflow never waives Decision Ownership, Security and Secrets, Engineering
   Guardrails, Core Invariants, or Version Control Attribution. Those apply to every task.
 
@@ -118,9 +121,10 @@
 - Use `python scripts/run-local-test-suite.py [all|playwright|http|sql]`.
 - Runner loads local secrets (`.secrets`, `tests/.env`) and writes sanitized summary to `tests/.artifacts/test-suite-summary.json`.
 - Runner child commands default to a 300-second timeout; use `ARSM_TEST_COMMAND_TIMEOUT_SECONDS` only for slower local runs.
-- `python scripts/pre-push.py [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`
+- `python scripts/pre-push.py [--skip-e2e] [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`
   is the mandatory pre-push gate (hook install: `git config core.hooksPath .githooks`; the hook runs every
-  stage but e2e, which runs only with `--only e2e`; owner decision, 2026-11-27, because it took too long). Its HTTP and SQL stage runs this runner on a disposable stack
+  stage, e2e included, diff-scoped through `select-e2e-specs.py --run` against the upstream ref; owner decision,
+  2026-11-28, replacing the 2026-11-27 one that dropped e2e from the default run). Its HTTP and SQL stage runs this runner on a disposable stack
   (`arsm-prepush-postgres`, `arsm-prepush-s3`) with the local secrets; it never touches the dev database or `arsm-tunnel-*`.
 - Never publish raw `.env`, `.secrets`, tokens, cookies, or unsanitized logs.
 

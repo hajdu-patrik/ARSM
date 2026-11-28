@@ -47,9 +47,9 @@
   Exit 0 pass, 1 fail, 2 git error; report `tests/.artifacts/validate-summary.json`. Timeout per command:
   `ARSM_VALIDATE_TIMEOUT_SECONDS` (default 300).
 - `pre-push.py` (helpers in `scripts/prepush/`): the local pre-push gate run by `.githooks/pre-push`
-  (install: `git config core.hooksPath .githooks`; the hook runs every stage but e2e, which runs only with
-  `--only e2e`; owner decision, 2026-11-27). Usage:
-  `python scripts/pre-push.py [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`.
+  (install: `git config core.hooksPath .githooks`; the hook runs every stage, e2e included, which runs
+  only the affected specs and nothing without a WebUI change; owner decision, 2026-11-28, replacing the 2026-11-27 one). Usage:
+  `python scripts/pre-push.py [--skip-e2e] [--skip-api-suites] [--only <validate|backend|frontend|e2e|api-suites>]`.
   Stages, fail fast: validate (`validate.py --all --security`), backend (the tests/Scripts unittest suite, locked restore, build, test, EF
   pending-model check), frontend (`npm ci` only when `node_modules` is missing or an installed entry of its hidden
   `node_modules/.package-lock.json` differs from `package-lock.json` (`prepush/frontend.py` `needs_install`; lock-only optional or
@@ -86,14 +86,14 @@
   usage. Never printed: secret values (loaded values, Postgres URIs and secret-shaped assignments are masked in
   every line); az receives them only through the child process environment, docker and git never do, and the
   temp directory is removed in a `finally` block. Nothing deletes Azure resources.
-- `ci-changes.py`: the `changes` job of both CI workflows. Prints `webui`, `backend` and `api_suites` as `GITHUB_OUTPUT`
+- `ci-changes.py`: the `changes` job of both CI workflows. Prints `webui` and `backend` as `GITHUB_OUTPUT`
   lines for the diff from `--base` to HEAD; `repo-gate` needs none of them. The base is the last commit that workflow
   passed on, so a change whose run was cancelled or failed is still covered. Markdown, `docs/`, `deploy/`, `.claude/`,
   `.vscode/`, `.githooks/` and `tests/Scripts/` need no heavy job, a path without a rule needs all of them, and an empty
   or unknown base runs every job. A new top-level path therefore stays safe until it gets a rule in `PREFIX_GROUPS`.
 - `select-e2e-specs.py`: maps the WebUI diff to the Playwright specs that cover it (`FEATURE_SPECS`,
   changed specs that still exist, and the specs that import a changed page object); Markdown files select nothing, and
-  any other file outside those rules selects the full suite. Prints the selection, or runs it through the canonical runner with `--run`. A new spec
+  any other file outside those rules selects the full suite. Its diff uses `--no-renames`, so a moved file counts as a delete plus an add. Prints the selection (ALL, spec paths relative to `app/AutoService.WebUI`, or nothing), or runs it through the canonical runner with `--run`. CI uses that stdout from the `changes` job against the base sha as the `e2e_specs` output (empty skips the E2E job, ALL runs the full suite, a list goes to `ARSM_E2E_SPECS`). A new spec
   that covers a page folder joins that folder's tuple, otherwise only a full-suite change ever runs it. A rule
   hit under `src/` also selects the `accessibility` axe sweep, because it covers every route.
 
