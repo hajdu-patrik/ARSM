@@ -73,26 +73,6 @@ internal sealed class S3ProfilePictureStorage(
             cancellationToken);
     }
 
-    public async Task<long?> GetObjectSizeAsync(string objectKey, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var response = await s3Client.GetObjectMetadataAsync(
-                new GetObjectMetadataRequest
-                {
-                    BucketName = settings.BucketName,
-                    Key = objectKey
-                },
-                cancellationToken);
-
-            return response.ContentLength;
-        }
-        catch (AmazonS3Exception exception) when (IsMissingObject(exception))
-        {
-            return null;
-        }
-    }
-
     private static bool IsMissingObject(AmazonS3Exception exception)
         => exception.StatusCode == System.Net.HttpStatusCode.NotFound
            || string.Equals(exception.ErrorCode, "NoSuchKey", StringComparison.Ordinal);

@@ -44,17 +44,4 @@ internal sealed class AzureBlobProfilePictureStorage(
 
     public async Task DeleteAsync(string objectKey, CancellationToken cancellationToken)
         => await containerClient.GetBlobClient(objectKey).DeleteIfExistsAsync(cancellationToken: cancellationToken);
-
-    public async Task<long?> GetObjectSizeAsync(string objectKey, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var properties = await containerClient.GetBlobClient(objectKey).GetPropertiesAsync(cancellationToken: cancellationToken);
-            return properties.Value.ContentLength;
-        }
-        catch (RequestFailedException exception) when (exception.Status == StatusCodes.Status404NotFound)
-        {
-            return null;
-        }
-    }
 }

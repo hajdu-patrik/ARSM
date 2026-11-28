@@ -8,9 +8,8 @@
 - Shared defaults: `app/AutoService.ServiceDefaults`
 - Tests: `tests` (the HTTP and SQL suites, the Python checks and the xUnit project `tests/AutoService.UnitTests`)
 - Automation scripts: `scripts`
-- Deployment kits: `deploy` (Azure production `https://arsm.hu`: `deploy/docs/deployment-azure.md`; local test
-  instance, kit `deploy/local-test`, removed on 2026-11-13 and kept only as a kit: `deploy/docs/deployment-local-test.md`).
-  Only placeholder `*.example` templates of the kit's secret files are tracked.
+- Deployment kit: `deploy` (Azure production `https://arsm.hu`: `deploy/docs/deployment-azure.md`).
+  Only placeholder `*.example` templates of secret files are tracked.
   Azure runs only on the free Azure for Students credit, never on the owner's own money (rule in `deploy/CLAUDE.md`).
 
 ## Model Selection (Auto)
@@ -125,7 +124,7 @@
   is the mandatory pre-push gate (hook install: `git config core.hooksPath .githooks`; the hook runs every
   stage, e2e included, diff-scoped through `select-e2e-specs.py --run` against the upstream ref; owner decision,
   2026-11-28, replacing the 2026-11-27 one that dropped e2e from the default run). Its HTTP and SQL stage runs this runner on a disposable stack
-  (`arsm-prepush-postgres`, `arsm-prepush-s3`) with the local secrets; it never touches the dev database or `arsm-tunnel-*`.
+  (`arsm-prepush-postgres`, `arsm-prepush-s3`) with the local secrets; it never touches the dev database.
 - Never publish raw `.env`, `.secrets`, tokens, cookies, or unsanitized logs.
 
 ## Engineering Guardrails
@@ -196,7 +195,7 @@
 - ServiceDefaults: `app/AutoService.ServiceDefaults/CLAUDE.md`
 - Tests: `tests/CLAUDE.md`
 - Scripts: `scripts/CLAUDE.md`
-- Deployment kits: `deploy/CLAUDE.md`
+- Deployment kit: `deploy/CLAUDE.md`
 
 ## Changelog & Development Metrics
 

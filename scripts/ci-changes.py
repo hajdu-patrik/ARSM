@@ -14,7 +14,7 @@ GROUPS = ("webui", "backend")
 # Paths no heavy job reads; repo-gate still runs on every push.
 NO_JOB_PREFIXES = ("docs/", "deploy/", ".claude/", ".vscode/", ".githooks/", "tests/Scripts/",
                    "tests/API/", "tests/Database/", "scripts/")
-NO_JOB_FILES = {".actrc", ".env.example", ".secrets.example", ".gitignore"}
+NO_JOB_FILES = {".env.example", ".secrets.example", ".gitignore"}
 # First match wins, so the WebUI rule has to stay ahead of the wider app/ rule.
 PREFIX_GROUPS: tuple[tuple[str, frozenset[str]], ...] = (
     ("app/AutoService.WebUI/", frozenset({"webui"})),

@@ -107,9 +107,6 @@ secrets.json
 *.key
 *.crt
 
-# Local GitHub Actions runner overrides
-.actrc.local
-
 # Temporary files
 tmp/
 temp/

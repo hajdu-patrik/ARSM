@@ -24,9 +24,6 @@ public sealed class ProfilePictureObjectCleanupTests
 
         public Task<Stream?> OpenReadAsync(string objectKey, CancellationToken cancellationToken)
             => throw new NotSupportedException();
-
-        public Task<long?> GetObjectSizeAsync(string objectKey, CancellationToken cancellationToken)
-            => throw new NotSupportedException();
     }
 
     [Fact]

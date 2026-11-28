@@ -38,7 +38,7 @@ English version: [README.md](README.md)
 | `app/AutoService.AppHost`, `app/AutoService.ServiceDefaults` | Aspire orkesztráció és közös szolgáltatás-alapbeállítások |
 | `tests` | HTTP- (`tests/API`), SQL- (`tests/Database`), xUnit- (`tests/AutoService.UnitTests`) és szkripttesztek |
 | `scripts` | `validate.py` kapu, `pre-push.py`, helyi tesztfuttató, `deploy-azure.py` |
-| `deploy` | Az Azure éles csomag, a helyi tesztpéldány csomagja, a tokenkapu; leírások a `deploy/docs` mappában |
+| `deploy` | Az Azure éles csomag és a tokenkapu; leírások a `deploy/docs` mappában |
 
 ## Helyi futtatás
 
@@ -74,10 +74,6 @@ azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez k
 
 ## Környezetek és kiadás
 
-A helyi tesztpéldányt 2026-11-13-án erőforrás-takarékosságból eltávolítottuk; a csomagja a `deploy/local-test`
-mappában marad, újbóli felállítását a `deploy/docs/deployment-local-test.md` írja le. Addig az alábbi 2. lépés a
-pusszal véget ér.
-
 | | `https://arsm.hu` (éles) |
 | --- | --- |
 | Hol fut | Azure Container Apps, PostgreSQL Flexible Server, Blob Storage |
@@ -90,12 +86,8 @@ pusszal véget ér.
 1. **Fejlesztés és ellenőrzés.** Helyi ágon dolgozol, lefuttatod a `python scripts/validate.py`-t, beírod a
    `CHANGELOG.md` bejegyzést, majd a commit a `main`-re kerül. A távoli repóban csak a `main` létezik.
 2. **Push.** A `git push origin main` előbb lefuttatja a push előtti kaput (validate, backend, frontend,
-   a diff által érintett E2E spec-ek, HTTP- és SQL-tesztek eldobható konténereken). Ha a tesztpéldány újra fel van állítva, a csomagjának ütemezett
-   feladata (`deploy/local-test/deploy.py`, 5 percenként) ezután észreveszi az új commitot, menti a tesztadatbázist, a
-   commitból (`git archive`) megépíti az API- és a webes képet, újraindítja a két alkalmazáskonténert, és megvárja, hogy
-   a `/` és az `/alive` válaszoljon. Az új migrációkat az API induláskor alkalmazza, így pár percen belül az új verzió
-   fut azon a példányon.
-3. **Éles kiadás.** Ha minden rendben (a tesztpéldányon ellenőrizve, ha van felállítva), abból a klónból, amelyben az éles `.env` van (előtte
+   a diff által érintett E2E spec-ek, HTTP- és SQL-tesztek eldobható konténereken).
+3. **Éles kiadás.** Ha helyben minden rendben, abból a klónból, amelyben az éles `.env` van (előtte
    `az login`): `python scripts/deploy-azure.py release --commit <sha>`. Megépíti és feltölti a commit szerint
    címkézett három képet, lefuttatja az `arsm-migrate` jobot (migrációk és az `arsm_app` szerepkör), és csak ennek
    sikere után állítja át az `arsm-api` és `arsm-web` alkalmazást új revízióra. Ha a migráció elbukik, a kiadás
@@ -104,9 +96,8 @@ pusszal véget ér.
 
 A függőségeket kézzel, a `.claude/skills/dependency-upgrade/SKILL.md` szerint frissítjük, ugyanezen az úton.
 
-Részletek: [deploy/docs/deployment-local-test.md](deploy/docs/deployment-local-test.md) (a tesztpéldány be- és
-kikapcsolása, mentések) és [deploy/docs/deployment-azure.md](deploy/docs/deployment-azure.md) (a `.env` kulcsai, első
-beállítás, riasztások, üzemeltetés).
+Részletek: [deploy/docs/deployment-azure.md](deploy/docs/deployment-azure.md) (a `.env` kulcsai, első beállítás,
+riasztások, üzemeltetés).
 
 ## Konfiguráció és titkok
 

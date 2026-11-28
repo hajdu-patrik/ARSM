@@ -30,12 +30,6 @@
   headers); a regex fallback in `httpyac_summary.py` still finds them when the sanitizer breaks the JSON.
   The Playwright target passes `ARSM_E2E_SPECS` (space-separated spec paths, set by
   `select-e2e-specs.py --run`) through to `npm run e2e --`, and defaults `PLAYWRIGHT_WORKERS` to 3.
-- `migrate-profile-pictures-to-object-storage.py`: verifies every stored profile-picture object key
-  resolves to a real object in object storage. Reuses the runner's secret loading and output
-  masking, and delegates the actual check to the API project's `--migrate-profile-pictures`
-  entrypoint so verification reads the bucket the same way the serving path does. `--verify` is
-  accepted for backwards compatibility; verification runs either way. Read-only: touches neither
-  the database nor the bucket. Report: `tests/.artifacts/profile-picture-migration-summary.json`.
 - `validate.py`: the deterministic validation gate that replaced the LLM `validate` stage. Scoped to the
   diff against `--base` (default `HEAD`, untracked files included) or the whole tree with `--all`; stages:
   size (source > 500, test > 250, C# type > 300 lines; migrations and designer files excluded), shadows
@@ -61,13 +55,13 @@
   old 59000, and apart from the dev stack, so the gate runs beside a running AppHost. The suites run in-process so
   `.secrets` cannot override the throwaway stack; the stage needs `ARSM_TEST_ADMIN_EMAIL` and
   `ARSM_TEST_ADMIN_PASSWORD` in the local secrets, and aborts on a Bootstrap section in
-  `appsettings.Local.json` and on an in-use gate API port. It never touches the dev database
-  or `arsm-tunnel-*`. Prints a summary table; non-zero exit on failure. `git push --no-verify` is an
+  `appsettings.Local.json` and on an in-use gate API port. It never touches the dev database.
+  Prints a summary table; non-zero exit on failure. `git push --no-verify` is an
   exception only. The CI repo gate is `python scripts/validate.py --all --skip-build` followed by `python -m unittest discover -s tests/Scripts` (same job).
 - `deploy-azure.py` (helpers in `scripts/azure_deploy/`): the manual, local production deploy to Azure, driven by
   the `ARSM_*` keys of the root `.env`. Usage: `python scripts/deploy-azure.py <subcommand> [--commit REF] [--dry-run] [--yes]`.
   Subcommands: `check` (validates the keys, min lengths, https public URL, enum names read from the C# files,
-  distinctness from the teszt `GATE_TOKEN` (the prod admin may reuse the dev `ADMIN_*` login), the whole-number keys
+  distinctness from a local `GATE_TOKEN` (the prod admin may reuse the dev `ADMIN_*` login), the whole-number keys
   `ARSM_MONTHLY_BUDGET` (default 0 = no budget, above 0 needs `ARSM_ALERT_EMAIL`) and `ARSM_LOG_DAILY_QUOTA_GB`,
   `ARSM_POSTGRES_APP_PASSWORD` (required, secret, the Postgres password rules, must differ from `ARSM_POSTGRES_PASSWORD`), the mail keys `ARSM_MAIL_FROM` (address or `Name <address>`) and `ARSM_MAIL_REPLY_TO`, the optional `ARSM_MAIL_DOMAIN_LINKED` (`true`/`false`, default `false`, lower-cased for Bicep like the always-on flags), the az/docker/git
   tools, and one read-only `az provider show` per provider, always `Microsoft.KeyVault` (the DataProtection key vault) and,

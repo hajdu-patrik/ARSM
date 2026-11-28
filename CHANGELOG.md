@@ -200,6 +200,17 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   both lists.
   _Dev time: ~15 min wall-clock. ~$0.28-0.41 (all sonnet, output-token-only estimate, a lower bound, not a bill)._
 
+### Removed
+- Repository cleanup (2026-11-28, owner request): the kit of the removed local test instance (`deploy/local-test`,
+  `deploy/docs/deployment-local-test.md`, `tests/Scripts/test_local_test_build_images.py`, its `.gitattributes` rule and
+  the references in the READMEs and `CLAUDE.md` files), the one-off profile-picture storage migration (shipped
+  2026-09-06: `scripts/migrate-profile-pictures-to-object-storage.py`, the API's `--migrate-profile-pictures` entrypoint
+  with `ProfilePictureStorageMigrator` and `ProfilePictureMigrationReport`, their unit tests and the storage method
+  `GetObjectSizeAsync` only it called) and `.actrc` with its `.gitignore` and `ci-changes.py` entries. The gate's tunnel
+  mode and the `deploy-azure.py check` rule that `ARSM_PROD_GATE_TOKEN` differs from a local `GATE_TOKEN` stay.
+  `validate.py` and the backend pre-push stage (script tests, build, unit tests, EF model check) green.
+  _Dev time: ~11 min wall-clock. cost: not measured._
+
 ### Added
 - Dependabot (2026-11-01). `.github/dependabot.yml` watches NuGet, npm, GitHub Actions and Docker monthly with a 7-day
   cooldown: minor and patch grouped per ecosystem, majors on their own, at most 2 open PRs each, the Node and .NET runtime

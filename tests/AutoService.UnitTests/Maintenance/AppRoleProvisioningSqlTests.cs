@@ -100,7 +100,6 @@ public sealed class AppRoleProvisioningSqlTests
     [InlineData(new[] { "--migrate-database" }, true)]
     [InlineData(new[] { "--environment", "Production", "--migrate-database" }, true)]
     [InlineData(new[] { "--MIGRATE-DATABASE" }, false)]
-    [InlineData(new[] { "--migrate-profile-pictures" }, false)]
     [InlineData(new string[0], false)]
     public void IsRequested_MatchesOnlyTheExactArgument(string[] args, bool expected)
     {

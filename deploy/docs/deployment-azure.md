@@ -29,7 +29,7 @@ arsm-migrate (Container Apps Job, manual trigger, the API image with --migrate-d
 | --- | --- | --- |
 | API image | `deploy/api.Dockerfile` | Debian-based ASP.NET runtime (QuestPDF needs glibc), port 8080, `Production`. |
 | Web image | `deploy/web.Dockerfile` + `deploy/nginx/` | `PUBLIC_URL` is baked into the bundle and its CSP; the CSP is repeated as a header with `frame-ancestors 'none'`. Inside the app it runs with `PORT=18080`. |
-| Gate image | `deploy/gate/` | The token gate (also used by the kit of the removed local test instance); `GATE_MODE=azure` gates every request, reads the token from the `GATE_TOKEN` secret and logs to the console only. |
+| Gate image | `deploy/gate/` | The token gate; `GATE_MODE=azure` gates every request, reads the token from the `GATE_TOKEN` secret and logs to the console only. |
 | Registry | `deploy/azure/registry.bicep` | Azure Container Registry, Basic SKU, admin user disabled. |
 | Migration job | `deploy/azure/migration-job.bicep` | `arsm-migrate`: the API image started with `--migrate-database`, one replica, no retries, a 15-minute replica timeout. Connected as the administrator, it applies the migrations and the startup data checks, then creates or updates the login role `arsm_app` with DML rights only. The API itself no longer migrates (`Database__MigrateOnStartup=false`) and connects as `arsm_app`. |
 | Infrastructure | `deploy/azure/main.bicep`, `deploy/azure/postgres.bicep`, `deploy/azure/dataprotection.bicep`, `deploy/azure/migration-job.bicep`, `deploy/azure/guardrails.bicep`, `deploy/azure/budget.bicep`, `deploy/azure/main.bicepparam` | Reads its values from environment variables that the script exports from `.env`. |
@@ -57,8 +57,7 @@ DataProtection keys bullet in section 8).
 | Database | A new empty Flexible Server database with only the bootstrap admin |
 | Protection | The token gate as a sidecar, token `ARSM_PROD_GATE_TOKEN` |
 
-The local test instance was removed on 2026-11-13; nothing in this document touches its kit, which
-[deployment-local-test.md](deployment-local-test.md) describes. Its `GATE_TOKEN` must differ from `ARSM_PROD_GATE_TOKEN`.
+A local `GATE_TOKEN` in the root `.env`, if any, must differ from `ARSM_PROD_GATE_TOKEN`.
 
 ## 3. Client IP chain
 
@@ -74,8 +73,8 @@ The API's login rate limit and ban keys need the real client address. The chain 
 
 ## 4. The `.env` keys
 
-All keys live in the repository-root `.env` (gitignored; it also holds your dev keys and the
-teszt `GATE_TOKEN`, which must not be reused here). Never commit it and never paste values into
+All keys live in the repository-root `.env` (gitignored; it also holds your dev keys and any
+local `GATE_TOKEN`, which must not be reused here). Never commit it and never paste values into
 the chat. The script prints key names with `ok` or `missing` only.
 
 Required:
@@ -89,7 +88,7 @@ Required:
 | `ARSM_POSTGRES_PASSWORD` | PostgreSQL administrator password. Generate: `openssl rand -base64 36`. Only the migration job connects with it. |
 | `ARSM_POSTGRES_APP_PASSWORD` | Password of the login role `arsm_app` the API connects as; the migration job sets it. Generate: `openssl rand -base64 36`. Same rules as `ARSM_POSTGRES_PASSWORD` and it must differ from it (`check` rejects a reuse). |
 | `ARSM_JWT_SECRET` | JWT signing secret, at least 32 bytes. Generate: `openssl rand -base64 48`. |
-| `ARSM_PROD_GATE_TOKEN` | Access token of the gate, at least 32 characters, different from the teszt `GATE_TOKEN`. Generate: `openssl rand -hex 32`. |
+| `ARSM_PROD_GATE_TOKEN` | Access token of the gate, at least 32 characters, different from any local `GATE_TOKEN`. Generate: `openssl rand -hex 32`. |
 | `ARSM_PROD_ADMIN_EMAIL` | E-mail of the bootstrap admin (the first account). |
 | `ARSM_PROD_ADMIN_PASSWORD` | Password of the bootstrap admin; it must satisfy the registration password rules. Keep it in `.env`: every deploy requires it, and the API ignores it once an admin exists. |
 | `ARSM_PROD_ADMIN_FIRST_NAME` | First name of the bootstrap admin. |
@@ -166,7 +165,7 @@ Exit codes: 0 ok, 1 a step failed, 2 bad configuration or usage. Because images 
    the student subscription the active one (`az account list -o table`).
 5. Install Docker Desktop and start it (Linux containers). Git and Python are already there.
 6. Put real values into the `.env` keys of section 4 (copy `.env.example` first if there is no
-   `.env` yet). Choose a new `ARSM_PROD_GATE_TOKEN`, not the teszt one, and an
+   `.env` yet). Choose a new `ARSM_PROD_GATE_TOKEN`, not a local one, and an
    `ARSM_POSTGRES_APP_PASSWORD` that differs from `ARSM_POSTGRES_PASSWORD`.
 7. `python scripts/deploy-azure.py check` and fix whatever it reports as missing.
 8. Commit the state you want to ship, then
@@ -321,8 +320,8 @@ page of the resource group in the portal shows `arsm-monthly-budget`.
   Every run re-applies the same set. The password reaches the server as a bound parameter, never in a logged
   command text. Residual risk: a leaked API connection string now gives DML on the data of `AutoServiceDb` only, no
   DDL and no server control; the administrator password still lives in the job's `db-admin-connection` secret and in
-  the root `.env`, and the migrations run only through the job (`deploy-azure.py infra`). Local stacks (Aspire, CI,
-  the pre-push stack, `deploy/local-test`) leave `Database:MigrateOnStartup` unset and keep migrating at API start.
+  the root `.env`, and the migrations run only through the job (`deploy-azure.py infra`). Local stacks (Aspire, CI and
+  the pre-push stack) leave `Database:MigrateOnStartup` unset and keep migrating at API start.
 
 ### Guard rails
 

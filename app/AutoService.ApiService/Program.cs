@@ -229,13 +229,6 @@ builder.Services.AddHsts(HstsConfiguration.Configure);
 
 var app = builder.Build();
 
-// Maintenance entrypoints. The profile-picture verification needs the same DI graph as the API,
-// but must not start the web host or the database initializer, so it short-circuits right after Build().
-if (ProfilePictureStorageMigrator.IsRequested(args))
-{
-    return await ProfilePictureStorageMigrator.RunAsync(app.Services, CancellationToken.None);
-}
-
 // The Azure migration job: migrates as the administrator and provisions arsm_app; it serves no HTTP.
 if (DatabaseMigrationCommand.IsRequested(args))
 {

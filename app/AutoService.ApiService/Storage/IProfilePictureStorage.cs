@@ -11,7 +11,4 @@ public interface IProfilePictureStorage
 
     /** Deletes an object key, treating an already missing object as success. */
     Task DeleteAsync(string objectKey, CancellationToken cancellationToken);
-
-    /** Reads an object's size without transferring its body; the verification pass uses it to prove an object key resolves to a real, non-empty object. */
-    Task<long?> GetObjectSizeAsync(string objectKey, CancellationToken cancellationToken);
 }
