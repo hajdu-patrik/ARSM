@@ -32,6 +32,7 @@ param bootstrapAdminMiddleName = readEnvironmentVariable('ARSM_PROD_ADMIN_MIDDLE
 param bootstrapAdminPhoneNumber = readEnvironmentVariable('ARSM_PROD_ADMIN_PHONE', '')
 param bootstrapAdminSpecialization = readEnvironmentVariable('ARSM_PROD_ADMIN_SPECIALIZATION')
 param bootstrapAdminExpertise = map(split(readEnvironmentVariable('ARSM_PROD_ADMIN_EXPERTISE'), ','), item => trim(item))
+param seedTestUsersJson = readEnvironmentVariable('ARSM_PROD_TEST_USERS', '')
 
 param companyName = readEnvironmentVariable('ARSM_COMPANY_NAME')
 param companyAddressLine = readEnvironmentVariable('ARSM_COMPANY_ADDRESS_LINE')

@@ -46,7 +46,8 @@ Előfeltételek: .NET 10 SDK, Node.js 24+, Python 3.12+, Docker Desktop.
 
 1. Másold az `app/AutoService.ApiService/appsettings.Local.template.json` fájlt `appsettings.Local.json` néven (gitignore-olt),
    és töltsd ki: `JwtSettings.Secret`, `ConnectionStrings.AutoServiceDb`, `CompanyProfile.*` (az árajánlat fejlécének
-   kezdőértéke), opcionálisan `Bootstrap.Admin.*` (az első admin üres adatbázison; más adatot az API nem tölt be).
+   kezdőértéke), opcionálisan `Bootstrap.Admin.*` (az első admin üres adatbázison) és `Seed.TestUsers` (teszt fiókok
+   listája, ugyanazokkal a mezőkkel és egy `Admin` jelzővel, csak a hiányzók jönnek létre; más adatot az API nem tölt be).
 2. Az objektumtár titkait egyszer kell beállítani az `app/AutoService.AppHost` mappában:
    `dotnet user-secrets set "Parameters:minio-user" "<felhasználó>"` és `"Parameters:minio-password" "<jelszó>"`; a `"Parameters:postgres-password"` és a `"Parameters:jwt-secret"` értékét
    ugyanígy kell beállítani.

@@ -9,6 +9,18 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
 ## [Unreleased]
 
 ### Added
+- Test-user seed (2026-11-28, owner request, so the test accounts survive a database reset, production included):
+  `Data/TestUserSeedInitializer` runs right after the admin bootstrap in every environment and creates the
+  `Seed:TestUsers` accounts (the `Bootstrap:Admin` fields plus `Admin`) whose email and phone are still free; existing
+  accounts are never changed, each entry is logged by index only and a failure never stops startup. The bootstrap and
+  the seed now share `Data/MechanicAccountSettings` (validation) and `Data/MechanicAccountWriter` (account creation).
+  Locally the list lives in the gitignored `appsettings.Local.json`; on Azure it comes from the optional
+  `ARSM_PROD_TEST_USERS` key (one-line JSON), which `deploy-azure.py check` validates (`azure_deploy/seed_users.py`) and
+  masks, and `deploy/azure/api-accounts.bicep` turns into `Seed__TestUsers__*` variables with one container app secret
+  per password. Tests: xUnit `Data/TestUserSeedSettingsTests`, unittest `test_azure_seed_users.py`; `validate.py`, 1421
+  unit tests and the scripts suite green, `az bicep build` clean, and a local API run created the missing mechanic and
+  both accounts logged in. HTTP and SQL suites not run.
+  _Dev time: ~14 min wall-clock (2026-11-28 15:55 to 16:09 +01:00). cost: not measured._
 - Promote a mechanic to Admin (2026-11-26, owner request, so the thesis reviewer can get an admin account on arsm.hu):
   `POST /api/admin/mechanics/{id}/promote` (AdminOnly, no body) adds the Identity `Admin` role. It answers 204, 404 for an
   unknown mechanic or one without an account, 403 when the mechanic is already an admin (a concurrent promote included)

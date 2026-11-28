@@ -271,6 +271,9 @@ await app.EnsureCompanyProfileAsync();
 // First-admin bootstrap from Bootstrap:Admin, after migrations; a no-op once any admin exists.
 await app.EnsureBootstrapAdminAsync();
 
+// Test accounts from Seed:TestUsers, every environment; only missing accounts are created.
+await app.EnsureTestUsersAsync();
+
 /** Middleware order below is a security contract (errors wrap everything; origin/CSRF checks precede auth;
     the per-person limits and the password gate need the user); see app/AutoService.ApiService/CLAUDE.md. */
 app.UseExceptionHandler(errorApp =>

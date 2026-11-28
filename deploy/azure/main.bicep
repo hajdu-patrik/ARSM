@@ -3,6 +3,8 @@
 
 targetScope = 'resourceGroup'
 
+import { bootstrapAdminOptionalEnv, testUserEnv, testUserSecrets } from 'api-accounts.bicep'
+
 @description('Azure region for every resource.')
 param location string = resourceGroup().location
 
@@ -82,6 +84,10 @@ param bootstrapAdminExpertise array
 param bootstrapAdminPassword string
 
 @secure()
+@description('JSON list of Seed:TestUsers entries (Password inside); only missing accounts are created.')
+param seedTestUsersJson string = ''
+
+@secure()
 @description('Access token of the web gate, at least 32 characters.')
 param gateToken string
 
@@ -125,14 +131,7 @@ var registries = [
     identity: pullIdentity.id
   }
 ]
-var bootstrapOptionalEnv = concat(
-  empty(bootstrapAdminMiddleName) ? [] : [ { name: 'Bootstrap__Admin__MiddleName', value: bootstrapAdminMiddleName } ],
-  empty(bootstrapAdminPhoneNumber) ? [] : [ { name: 'Bootstrap__Admin__PhoneNumber', value: bootstrapAdminPhoneNumber } ]
-)
-var bootstrapExpertiseEnv = [for (expertise, i) in bootstrapAdminExpertise: {
-  name: 'Bootstrap__Admin__Expertise__${i}'
-  value: string(expertise)
-}]
+var seedTestUsers = empty(seedTestUsersJson) ? [] : json(seedTestUsersJson)
 
 // Registry created by registry.bicep; both apps pull from it with the managed identity below.
 resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
@@ -294,7 +293,7 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = if (deployApps) {
         allowInsecure: true
       }
       registries: registries
-      secrets: [
+      secrets: concat([
         {
           name: 'db-connection'
           // DML-only role provisioned by the migration job. Npgsql's default pool of 100 would exceed what
@@ -303,7 +302,7 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = if (deployApps) {
         }
         { name: 'jwt-secret', value: jwtSecret }
         { name: 'bootstrap-admin-password', value: bootstrapAdminPassword }
-      ]
+      ], testUserSecrets(seedTestUsers))
     }
     template: {
       containers: [
@@ -352,7 +351,7 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = if (deployApps) {
             { name: 'Bootstrap__Admin__LastName', value: bootstrapAdminLastName }
             { name: 'Bootstrap__Admin__Specialization', value: bootstrapAdminSpecialization }
             { name: 'Bootstrap__Admin__Password', secretRef: 'bootstrap-admin-password' }
-          ], bootstrapOptionalEnv, bootstrapExpertiseEnv)
+          ], bootstrapAdminOptionalEnv(bootstrapAdminMiddleName, bootstrapAdminPhoneNumber, bootstrapAdminExpertise), testUserEnv(seedTestUsers))
           probes: [
             {
               type: 'Liveness'

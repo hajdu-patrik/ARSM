@@ -46,7 +46,8 @@ Prerequisites: .NET 10 SDK, Node.js 24+, Python 3.12+, Docker Desktop.
 
 1. Copy `app/AutoService.ApiService/appsettings.Local.template.json` to `appsettings.Local.json` (gitignored) and fill in
    `JwtSettings.Secret`, `ConnectionStrings.AutoServiceDb`, `CompanyProfile.*` (quote letterhead seed) and optionally
-   `Bootstrap.Admin.*` (first admin on an empty database; the API seeds no other data).
+   `Bootstrap.Admin.*` (first admin on an empty database) and `Seed.TestUsers` (a list of test accounts created
+   while missing, the same fields plus `Admin`; the API seeds no other data).
 2. Set the object store secrets once:
    `dotnet user-secrets set "Parameters:minio-user" "<user>"` and `"Parameters:minio-password" "<password>"` in `app/AutoService.AppHost`; set
    `"Parameters:postgres-password"` and `"Parameters:jwt-secret"` the same way.

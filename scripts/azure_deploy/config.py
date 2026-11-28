@@ -16,6 +16,7 @@ from .constants import (
 from .envfile import read_env_file
 from .errors import ConfigError
 from .masking import SecretMasker, secret_values_of
+from .seed_users import check_test_users, test_user_passwords
 from .validators import KEY_CHECKS, parse_whole_number
 
 # Matched after upper-casing and stripping non-alphanumerics, like TemplateMarkerDetector.cs.
@@ -105,7 +106,7 @@ def collect_issues(raw: dict[str, str]) -> list[KeyIssue]:
         if any(marker in normalized for marker in TEMPLATE_MARKERS):
             issues.append(KeyIssue(key, "still holds a template placeholder"))
             continue
-        check = KEY_CHECKS.get(key)
+        check = check_test_users if key == "ARSM_PROD_TEST_USERS" else KEY_CHECKS.get(key)
         reason = check(value) if check else None
         if reason:
             issues.append(KeyIssue(key, reason))
@@ -149,4 +150,7 @@ def load_config(env_file: Path = ENV_FILE) -> DeployConfig:
             values[key] = raw[key]
     masker = SecretMasker(secret_values_of(raw))
     masker.add(values[key] for key in SECRET_KEYS)
+    # The optional test-user list carries passwords: mask the whole value and each password on its own.
+    test_users = values.get("ARSM_PROD_TEST_USERS", "")
+    masker.add([test_users, *test_user_passwords(test_users)])
     return DeployConfig(values=values, masker=masker)

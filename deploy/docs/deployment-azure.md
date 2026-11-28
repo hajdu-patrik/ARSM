@@ -119,6 +119,7 @@ Optional:
 | `ARSM_LOG_DAILY_QUOTA_GB` | Daily ingestion cap of the Log Analytics workspace in GB, a whole number from 1, default `1`. Always applied, with or without an alert address. |
 | `ARSM_PROD_ADMIN_MIDDLE_NAME` | Middle name of the bootstrap admin. |
 | `ARSM_PROD_ADMIN_PHONE` | Phone number of the bootstrap admin. |
+| `ARSM_PROD_TEST_USERS` | One-line JSON list of test accounts for the API's `Seed:TestUsers`: each object has `Email`, `Password`, `FirstName`, `LastName`, `Specialization`, `Expertise` (array) and optional `MiddleName`, `PhoneNumber`, `Admin` (`true` adds the Admin role). `check` validates it and the deploy masks it; each password becomes the container app secret `seed-test-user-{i}-password`. On every start the API creates only the accounts whose email and phone are still free, and never changes an existing one. |
 
 The script exports these keys to the `az` subprocess environment only (never to the command line
 and never to a tracked file); `main.bicepparam` reads them with `readEnvironmentVariable`.

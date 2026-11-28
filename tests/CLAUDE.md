@@ -89,8 +89,9 @@
 
 ## Fixtures (no demo data)
 
-- The API seeds nothing (user decision 2026-10-12): a fresh database holds only the bootstrap admin
-  (`Bootstrap__Admin__*`, matched by `ARSM_TEST_ADMIN_EMAIL` / `ARSM_TEST_ADMIN_PASSWORD`), so every
+- The API seeds no demo data (user decision 2026-10-12): a fresh database holds only the bootstrap admin
+  (`Bootstrap__Admin__*`, matched by `ARSM_TEST_ADMIN_EMAIL` / `ARSM_TEST_ADMIN_PASSWORD`) and the optional
+  `Seed:TestUsers` accounts (a `Seed` section in `appsettings.Local.json` also reaches the pre-push stack), so every
   suite provisions what it reads. `tests/API/_setup/ensure-test-accounts.http` creates the plain mechanic;
   `tests/API/_setup/ensure-test-fixtures.http` creates the shared, idempotent fixtures (every create accepts `409`
   for "already there"): the customer with `ARSM_TEST_CUSTOMER_EMAIL` (phone `+36304445566`) owning
