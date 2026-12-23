@@ -38,11 +38,13 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
 
 ### Changed
-- NuGet security updates (2026-12-23, owner request): the `Microsoft.AspNetCore.*` and `Microsoft.EntityFrameworkCore.*`
+- NuGet and npm security updates (2026-12-23, owner request): the `Microsoft.AspNetCore.*` and `Microsoft.EntityFrameworkCore.*`
   packages and `dotnet-ef` move from 10.0.15 to 10.0.16 (GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr). Two transitive pins
   lift packages whose parents still ask for a vulnerable version: `Microsoft.Bcl.Cryptography` 10.0.16 in the ApiService
   (GHSA-jhxf-6qff-p2jg) and `YamlDotNet` 18.1.2 in the AppHost (GHSA-r5w3-c3gf-w53h), the latter 3 days old and taken
-  before the 7-day age rule by owner decision. All four AppHost lock files are regenerated. `validate.py`, 1324 unit tests,
+  before the 7-day age rule by owner decision. All four AppHost lock files are regenerated. In the WebUI, development
+  scope only, the scoped `minimatch` override moves from 11.0.3 to 11.0.13 (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4,
+  GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w) and `cross-spawn` from 7.0.6 to 7.1.2 (GHSA-ghv9-86vm-4v8m and two more). `validate.py`, 1324 unit tests,
   334 script tests and the locked restores green; HTTP, SQL and E2E suites not run.
   _Dev time: ~4 min wall-clock (2026-12-23 10:02 to 10:06 +01:00). cost: not measured._
 - Diff-scoped E2E in CI and in the pre-push gate, HTTP and SQL suites only locally (2026-11-28, owner decision, to cut
