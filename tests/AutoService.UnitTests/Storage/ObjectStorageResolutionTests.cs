@@ -27,23 +27,16 @@ public sealed class ObjectStorageResolutionTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Redis")]
     [InlineData("AzureBlob")]
     [InlineData("azureblob")]
     [InlineData(" AZUREBLOB ")]
-    public void The_azure_blob_provider_is_matched_ignoring_case_and_spaces(string value)
-    {
-        Assert.Equal(ObjectStorageProvider.AzureBlob, Provider(value));
-    }
-
-    [Theory]
-    [InlineData("Redis")]
-    [InlineData("Azure Blob")]
     [InlineData("CHANGE_ME")]
     public void An_unknown_provider_fails_startup(string value)
     {
         var exception = Assert.Throws<InvalidOperationException>(() => Provider(value));
 
-        Assert.Contains("must be 'S3' or 'AzureBlob'", exception.Message);
+        Assert.Contains("'ObjectStorage:Provider' must be 'S3'.", exception.Message);
     }
 
     [Theory]
@@ -58,9 +51,9 @@ public sealed class ObjectStorageResolutionTests : IDisposable
     [Fact]
     public void An_environment_provider_wins_over_configuration()
     {
-        environment.Set("ObjectStorage__Provider", "AzureBlob");
+        environment.Set("ObjectStorage__Provider", "Redis");
 
-        Assert.Equal(ObjectStorageProvider.AzureBlob, Provider("S3"));
+        Assert.Throws<InvalidOperationException>(() => Provider("S3"));
     }
 
     [Fact]
@@ -143,20 +136,5 @@ public sealed class ObjectStorageResolutionTests : IDisposable
 
         Assert.Contains("template placeholder marker", exception.Message);
         Assert.DoesNotContain("CHANGE_ME_secret", exception.Message);
-    }
-
-    [Fact]
-    public void The_azure_flag_and_container_name_are_required_and_the_client_id_is_canonicalized()
-    {
-        var values = AzureValues();
-        values["ObjectStorage:ManagedIdentityClientId"] = "{" + ClientId.ToUpperInvariant() + "}";
-        Assert.Equal(ClientId, ObjectStorageSettingsResolver.ResolveAzureBlob(Build(values)).ManagedIdentityClientId);
-
-        foreach (var key in new[] { "BucketName", "AutoCreateBucket" })
-        {
-            var missing = AzureValues();
-            missing.Remove($"ObjectStorage:{key}");
-            Assert.Throws<InvalidOperationException>(() => ObjectStorageSettingsResolver.ResolveAzureBlob(Build(missing)));
-        }
     }
 }

@@ -47,13 +47,15 @@ public sealed class DataProtectionProviderResolutionTests
     [Theory]
     [InlineData("Redis")]
     [InlineData("File System")]
-    [InlineData("AzureBlobs")]
+    [InlineData("AzureBlob")]
+    [InlineData("azureblob")]
+    [InlineData(" AZUREBLOB ")]
     public void An_unknown_provider_throws_without_echoing_it(string provider)
     {
         var exception = Assert.Throws<InvalidOperationException>(
             () => DataProtectionSettingsResolver.ResolveProvider(Configure(provider)));
 
-        Assert.Contains("must be 'FileSystem' or 'AzureBlob'", exception.Message);
+        Assert.Contains("'DataProtection:Provider' must be 'FileSystem'.", exception.Message);
         Assert.DoesNotContain(provider, exception.Message);
     }
 
@@ -71,9 +73,6 @@ public sealed class DataProtectionProviderResolutionTests
     [InlineData("FileSystem", "FileSystem")]
     [InlineData("filesystem", "FileSystem")]
     [InlineData(" FILESYSTEM ", "FileSystem")]
-    [InlineData("AzureBlob", "AzureBlob")]
-    [InlineData("azureblob", "AzureBlob")]
-    [InlineData("AZUREBLOB", "AzureBlob")]
     public void A_valid_provider_resolves_case_insensitively(string provider, string expected)
     {
         Assert.Equal(Enum.Parse<DataProtectionKeyProvider>(expected), DataProtectionSettingsResolver.ResolveProvider(Configure(provider)));

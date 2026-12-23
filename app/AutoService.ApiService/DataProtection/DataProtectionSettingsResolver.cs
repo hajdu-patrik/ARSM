@@ -28,7 +28,7 @@ internal static class DataProtectionSettingsResolver
 
         return providerName is null
             ? throw new InvalidOperationException(
-                $"DataProtection setting '{ConfigurationSection}:Provider' must be 'FileSystem' or 'AzureBlob'.")
+                $"DataProtection setting '{ConfigurationSection}:Provider' must be 'FileSystem'.")
             : Enum.Parse<DataProtectionKeyProvider>(providerName);
     }
 
@@ -37,15 +37,6 @@ internal static class DataProtectionSettingsResolver
     {
         return new FileSystemDataProtectionSettings(
             KeyDirectory: ResolveAbsolutePath(configuration, "KeyDirectory"));
-    }
-
-    /** Resolves the Azure Blob + Key Vault settings, all of them required. */
-    internal static AzureBlobDataProtectionSettings ResolveAzureBlob(IConfiguration configuration)
-    {
-        return new AzureBlobDataProtectionSettings(
-            BlobUri: ResolveHttpsUri(configuration, "BlobUri"),
-            KeyVaultKeyUri: ResolveHttpsUri(configuration, "KeyVaultKeyUri"),
-            ManagedIdentityClientId: ResolveGuid(configuration, "ManagedIdentityClientId"));
     }
 
     private static string ResolveRequiredValue(IConfiguration configuration, string key) => Reader.ReadRequired(configuration, key);
@@ -63,10 +54,6 @@ internal static class DataProtectionSettingsResolver
 
         return value;
     }
-
-    private static Uri ResolveHttpsUri(IConfiguration configuration, string key) => Reader.ReadHttpsUri(configuration, key);
-
-    private static string ResolveGuid(IConfiguration configuration, string key) => Reader.ReadGuid(configuration, key);
 
     private static string? ResolveRawValue(IConfiguration configuration, string key) => Reader.ReadRaw(configuration, key);
 }

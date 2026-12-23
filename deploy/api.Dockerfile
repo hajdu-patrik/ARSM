@@ -21,13 +21,13 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /out .
 # PGGSSENCMODE: no Kerberos lib in this slim image, so Npgsql must not attempt GSS encryption (AppHost
-# sets the same locally). EF Core logging drops to Warning: Information logs every SQL statement to paid ingestion.
+# sets the same locally). EF Core logging drops to Warning: Information logs every SQL statement.
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     PGGSSENCMODE=disable \
     Logging__LogLevel__Microsoft.EntityFrameworkCore=Warning
 EXPOSE 8080
-# A fresh named volume mounted here inherits this owner (the local test kit keeps its DataProtection keys there).
+# A fresh named volume mounted here inherits this owner (for example for persisted DataProtection keys).
 RUN mkdir -p /var/lib/arsm/dataprotection-keys && chown $APP_UID /var/lib/arsm/dataprotection-keys
 USER $APP_UID
 ENTRYPOINT ["dotnet", "AutoService.ApiService.dll"]

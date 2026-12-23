@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
 WEBUI = ROOT / "app" / "AutoService.WebUI"
 
-# Scripts import their siblings (test_suite_secrets, prepush, azure_deploy) by plain name.
+# Scripts import their siblings (test_suite_secrets, prepush) by plain name.
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 

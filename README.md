@@ -26,7 +26,7 @@ Hungarian version: [README(HU).md](README(HU).md)
 | ----- | ------------ |
 | Backend | .NET 10, ASP.NET Core, EF Core, ASP.NET Core Identity, JWT cookies, QuestPDF |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query |
-| Data | PostgreSQL (18 locally, 17 in production), S3-compatible object store (RustFS locally, Azure Blob in production) |
+| Data | PostgreSQL, S3-compatible object store (RustFS locally) |
 | Orchestration | .NET Aspire (`app/AutoService.AppHost`) |
 
 ## Repository layout
@@ -37,8 +37,8 @@ Hungarian version: [README(HU).md](README(HU).md)
 | `app/AutoService.WebUI` | React frontend and its Playwright E2E tests |
 | `app/AutoService.AppHost`, `app/AutoService.ServiceDefaults` | Aspire orchestration and shared service defaults |
 | `tests` | HTTP (`tests/API`), SQL (`tests/Database`), xUnit (`tests/AutoService.UnitTests`) and script tests |
-| `scripts` | `validate.py` gate, `pre-push.py`, local test runner, `deploy-azure.py` |
-| `deploy` | Azure production kit and token gate; guides in `deploy/docs` |
+| `scripts` | `validate.py` gate, `pre-push.py`, local test runner |
+| `deploy` | Container image files (API, WebUI with Nginx) and the token gate |
 
 ## Run locally
 
@@ -73,14 +73,7 @@ The AppHost starts PostgreSQL, RustFS, the API and the Vite dev server with `VIT
 Every push runs the pre-push gate; GitHub Actions repeats it (`.github/workflows/`), running the heavy jobs only for
 the paths a change touches; CI E2E runs only the specs selected for the diff, and the HTTP and SQL suites run only locally. Test reports go to `tests/.artifacts/` in sanitized form.
 
-## Environments and releases
-
-| | `https://arsm.hu` (production) |
-| --- | --- |
-| Runs on | Azure Container Apps, PostgreSQL Flexible Server, Blob Storage |
-| Updated | Manually, from a commit you choose |
-| Data | Separate production database |
-| Access | Token gate sidecar (`ARSM_PROD_GATE_TOKEN`) |
+## Releases
 
 How a change goes out:
 
@@ -88,22 +81,13 @@ How a change goes out:
    bring the commit onto `main`. The remote holds only `main`.
 2. **Push.** `git push origin main` first runs the pre-push gate (validate, backend, frontend, the E2E specs
    the diff affects, HTTP and SQL suites on throwaway containers).
-3. **Production release.** After checking it locally, run from the clone that holds the production `.env`
-   (`az login` first): `python scripts/deploy-azure.py release --commit <sha>`. It builds and pushes the three images
-   tagged with the commit, runs the `arsm-migrate` job (migrations and the `arsm_app` role) and only after it succeeds
-   rolls `arsm-api` and `arsm-web` to new revisions. A failed migration stops the release with the old version still
-   serving. Check with `curl -sS -o /dev/null -w "%{http_code}\n" https://arsm.hu/alive` (401 from the gate without the
-   token), then sign in and try a quote PDF.
 
 Dependencies are updated by hand following `.claude/skills/dependency-upgrade/SKILL.md`, along the same path.
-
-Details: [deploy/docs/deployment-azure.md](deploy/docs/deployment-azure.md) (the `.env` keys, first-time setup,
-alerts, operations).
 
 ## Configuration and secrets
 
 - Secrets never go into git: API settings in `appsettings.Local.json`, test values in `tests/.env` and `.secrets`,
-  deployment and MCP values in the root `.env`; each has a tracked template (`*.template.json`, `*.example`).
+  MCP, gate and company letterhead values in the root `.env`; each has a tracked template (`*.template.json`, `*.example`).
 - Production requires real `AllowedHosts` and `Cors:AllowedOrigins`, HTTPS and `Deployment:RateLimiterTopology=SingleInstance`
   (rate limits, login bans and session cutoffs are in-process).
 - AI SQL tooling uses the read-only `ai_agent_test_user` (`SELECT` only).

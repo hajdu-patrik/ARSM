@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Azure token gate sidecar (GATE_MODE=azure); build context is the repo root. Node major matches web.Dockerfile.
+# Token gate sidecar image (GATE_MODE=azure); build context is the repo root. Node major matches web.Dockerfile.
 
 FROM node:26-bookworm-slim
 WORKDIR /app

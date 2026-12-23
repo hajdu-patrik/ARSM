@@ -10,10 +10,7 @@ public sealed class DataProtectionEnvironmentOverrideTests : IDisposable
     private static readonly string[] VariableNames =
     [
         "DataProtection__Provider",
-        "DataProtection__KeyDirectory",
-        "DataProtection__BlobUri",
-        "DataProtection__KeyVaultKeyUri",
-        "DataProtection__ManagedIdentityClientId"
+        "DataProtection__KeyDirectory"
     ];
 
     private readonly Dictionary<string, string?> _originalValues =
@@ -43,11 +40,11 @@ public sealed class DataProtectionEnvironmentOverrideTests : IDisposable
     [Fact]
     public void An_environment_provider_wins_over_the_configured_one()
     {
-        Environment.SetEnvironmentVariable("DataProtection__Provider", "AzureBlob");
+        Environment.SetEnvironmentVariable("DataProtection__Provider", "FileSystem");
 
-        var provider = DataProtectionSettingsResolver.ResolveProvider(Configure(new() { ["Provider"] = "FileSystem" }));
+        var provider = DataProtectionSettingsResolver.ResolveProvider(Configure(new() { ["Provider"] = "Redis" }));
 
-        Assert.Equal(DataProtectionKeyProvider.AzureBlob, provider);
+        Assert.Equal(DataProtectionKeyProvider.FileSystem, provider);
     }
 
     [Fact]
@@ -65,8 +62,8 @@ public sealed class DataProtectionEnvironmentOverrideTests : IDisposable
 
         Assert.Null(DataProtectionSettingsResolver.ResolveProvider(Configure(new())));
         Assert.Equal(
-            DataProtectionKeyProvider.AzureBlob,
-            DataProtectionSettingsResolver.ResolveProvider(Configure(new() { ["Provider"] = "AzureBlob" })));
+            DataProtectionKeyProvider.FileSystem,
+            DataProtectionSettingsResolver.ResolveProvider(Configure(new() { ["Provider"] = "FileSystem" })));
     }
 
     [Fact]
@@ -79,26 +76,5 @@ public sealed class DataProtectionEnvironmentOverrideTests : IDisposable
             () => DataProtectionSettingsResolver.ResolveFileSystem(configuration));
 
         Assert.Contains("must be an absolute path", exception.Message);
-    }
-
-    [Fact]
-    public void Environment_azure_values_win_over_configured_ones()
-    {
-        const string clientId = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
-        Environment.SetEnvironmentVariable("DataProtection__BlobUri", "https://envst.blob.core.windows.net/dp/keys.xml");
-        Environment.SetEnvironmentVariable("DataProtection__KeyVaultKeyUri", "https://env-kv.vault.azure.net/keys/dp");
-        Environment.SetEnvironmentVariable("DataProtection__ManagedIdentityClientId", clientId);
-        var configuration = Configure(new()
-        {
-            ["BlobUri"] = "https://cfgst.blob.core.windows.net/dp/keys.xml",
-            ["KeyVaultKeyUri"] = "https://cfg-kv.vault.azure.net/keys/dp",
-            ["ManagedIdentityClientId"] = "0f8fad5b-d9cb-469f-a165-70867728950e"
-        });
-
-        var settings = DataProtectionSettingsResolver.ResolveAzureBlob(configuration);
-
-        Assert.Equal(new Uri("https://envst.blob.core.windows.net/dp/keys.xml"), settings.BlobUri);
-        Assert.Equal(new Uri("https://env-kv.vault.azure.net/keys/dp"), settings.KeyVaultKeyUri);
-        Assert.Equal(clientId, settings.ManagedIdentityClientId);
     }
 }

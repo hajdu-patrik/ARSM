@@ -1,11 +1,9 @@
 using Amazon.Runtime;
 using Amazon.S3;
-using Azure.Identity;
-using Azure.Storage.Blobs;
 
 namespace AutoService.ApiService.Storage;
 
-/** DI wiring for profile-picture storage (S3-compatible or Azure Blob); settings are resolved eagerly so a
+/** DI wiring for profile-picture storage (S3-compatible); settings are resolved eagerly so a
     misconfigured environment fails at startup, matching the JWT secret and connection string handling. */
 public static class ObjectStorageRegistration
 {
@@ -14,10 +12,8 @@ public static class ObjectStorageRegistration
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        if (ObjectStorageSettingsResolver.ResolveProvider(configuration) == ObjectStorageProvider.AzureBlob)
-        {
-            return services.AddAzureBlobProfilePictureStorage(configuration);
-        }
+        // S3 is the only provider; resolving it still fails fast on any other configured value.
+        ObjectStorageSettingsResolver.ResolveProvider(configuration);
 
         var settings = ObjectStorageSettingsResolver.Resolve(configuration);
 
@@ -27,30 +23,6 @@ public static class ObjectStorageRegistration
         services.AddHostedService<ObjectStorageBucketInitializer>();
 
         return services;
-    }
-
-    /** Registers the Azure Blob settings, container client, storage abstraction and startup check. */
-    private static IServiceCollection AddAzureBlobProfilePictureStorage(
-        this IServiceCollection services,
-        IConfiguration configuration)
-    {
-        var settings = ObjectStorageSettingsResolver.ResolveAzureBlob(configuration);
-
-        services.AddSingleton(settings);
-        services.AddSingleton(_ => CreateBlobContainerClient(settings));
-        services.AddSingleton<IProfilePictureStorage, AzureBlobProfilePictureStorage>();
-        services.AddHostedService<AzureBlobContainerInitializer>();
-
-        return services;
-    }
-
-    /** Creates the container client that signs in as the user-assigned managed identity, with no account key. */
-    private static BlobContainerClient CreateBlobContainerClient(AzureBlobStorageSettings settings)
-    {
-        var credential = new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(settings.ManagedIdentityClientId));
-        var containerUri = new Uri(settings.ServiceUri, Uri.EscapeDataString(settings.ContainerName));
-
-        return new BlobContainerClient(containerUri, credential);
     }
 
     /** Creates an S3 client for the configured endpoint (RustFS, Cloudflare R2 or AWS S3). */

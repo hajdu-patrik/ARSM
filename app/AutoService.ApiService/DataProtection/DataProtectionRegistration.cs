@@ -1,4 +1,3 @@
-using Azure.Identity;
 using Microsoft.AspNetCore.DataProtection;
 
 namespace AutoService.ApiService.DataProtection;
@@ -16,14 +15,9 @@ internal static class DataProtectionRegistration
         var provider = DataProtectionSettingsResolver.ResolveProvider(configuration);
         var builder = services.AddDataProtection().SetApplicationName(ApplicationName);
 
-        switch (provider)
+        if (provider == DataProtectionKeyProvider.FileSystem)
         {
-            case DataProtectionKeyProvider.FileSystem:
-                AddFileSystemKeyRing(builder, DataProtectionSettingsResolver.ResolveFileSystem(configuration));
-                break;
-            case DataProtectionKeyProvider.AzureBlob:
-                AddAzureBlobKeyRing(builder, DataProtectionSettingsResolver.ResolveAzureBlob(configuration));
-                break;
+            AddFileSystemKeyRing(builder, DataProtectionSettingsResolver.ResolveFileSystem(configuration));
         }
 
         return services;
@@ -35,15 +29,5 @@ internal static class DataProtectionRegistration
         var keyDirectory = Directory.CreateDirectory(settings.KeyDirectory);
 
         builder.PersistKeysToFileSystem(keyDirectory);
-    }
-
-    /** Stores the key ring in a blob wrapped by a Key Vault key, signing in as the user-assigned identity. */
-    private static void AddAzureBlobKeyRing(IDataProtectionBuilder builder, AzureBlobDataProtectionSettings settings)
-    {
-        var credential = new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(settings.ManagedIdentityClientId));
-
-        builder
-            .PersistKeysToAzureBlobStorage(settings.BlobUri, credential)
-            .ProtectKeysWithAzureKeyVault(settings.KeyVaultKeyUri, credential);
     }
 }

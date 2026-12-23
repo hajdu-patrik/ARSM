@@ -15,14 +15,14 @@ const LOG_DIR = join(HERE, 'logs');
 const LOG_FILE = join(LOG_DIR, 'gate.log');
 const MAX_LOG_BYTES = 256 * 1024;
 const AZURE = process.env.GATE_MODE === 'azure';
-// The kit's run.cmd already writes the console into logs\gate.log, so it sets GATE_LOG_FILE=off.
+// A launcher that already writes the console into logs\gate.log sets GATE_LOG_FILE=off.
 const FILE_LOG = !AZURE && process.env.GATE_LOG_FILE !== 'off';
 const UPSTREAM_HOST = '127.0.0.1';
 const HOST = AZURE ? (process.env.GATE_HOST ?? '127.0.0.1') : UPSTREAM_HOST;
 const GATE_PORT = portFrom('GATE_PORT', 18081);
 const UPSTREAM_PORT = portFrom('UPSTREAM_PORT', 18080);
 const UPSTREAM = `${UPSTREAM_HOST}:${UPSTREAM_PORT}`;
-// Outside Azure mode GATE_TOKEN lives in the gitignored project .env that GATE_ENV_FILE names.
+// Outside GATE_MODE=azure, GATE_TOKEN lives in the gitignored project .env that GATE_ENV_FILE names.
 const ENV_FILE = AZURE ? undefined : resolveEnvFile();
 const COOKIE_NAME = '__Host-arsm_gate';
 const COOKIE_LABEL = 'arsm-gate-v1';
@@ -47,7 +47,7 @@ const SAFE_NEXT = /^\/(?!\/)[\x21\x23-\x26\x28-\x3b\x3d\x3f-\x5b\x5d-\x7e]*$/;
 const SINGLE_IP = /^[0-9A-Fa-f:.]{2,45}$/;
 const MISSING = 'missing';
 
-// In Azure mode the token is read once from the environment and never changes.
+// With GATE_MODE=azure the token is read once from the environment and never changes.
 let tokenState = AZURE ? describeToken(process.env.GATE_TOKEN ?? '', 'env') : describeToken('', undefined);
 let logTokenChanges = false;
 let logBytes = -1;
@@ -56,7 +56,7 @@ const failuresByClient = new Map();
 
 process.on('uncaughtException', (error) => fatal(error?.stack ?? String(error)));
 
-/** Echoes a 'yyyy-MM-dd HH:mm:ss message' line; outside Azure mode and without GATE_LOG_FILE=off also into logs\gate.log. */
+/** Echoes a 'yyyy-MM-dd HH:mm:ss message' line; outside GATE_MODE=azure and without GATE_LOG_FILE=off also into logs\gate.log. */
 function log(message) {
   const line = `${timestamp(new Date())} ${message}`;
   console.log(line);
@@ -81,7 +81,7 @@ function timestamp(date) {
   return `${day} ${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`;
 }
 
-/** Logs the reason and exits with code 1, so the scheduled task's restart policy takes over. */
+/** Logs the reason and exits with code 1, so a supervisor can restart the gate. */
 function fatal(reason) {
   log(`fatal: ${reason}`);
   process.exit(1);
@@ -121,7 +121,7 @@ function envSignature() {
   }
 }
 
-/** The last GATE_TOKEN value (KEY=VALUE lines and # comments, read the way deploy.py does), or null when unreadable. */
+/** The last GATE_TOKEN value (KEY=VALUE lines and # comments, read line by line), or null when unreadable. */
 function readGateToken() {
   let text;
   try {
@@ -305,7 +305,7 @@ function attemptLogin(req, res, state, candidate, rawNext) {
   return sendRedirect(res, next, setCookie);
 }
 
-/** The Azure ingress appends the real client as the last X-Forwarded-For entry; Cloudflare sets cf-connecting-ip. */
+/** With GATE_MODE=azure the client is the last X-Forwarded-For entry; otherwise Cloudflare's cf-connecting-ip. */
 function clientAddress(req) {
   if (!AZURE) return String(req.headers['cf-connecting-ip']).trim();
   return String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim();

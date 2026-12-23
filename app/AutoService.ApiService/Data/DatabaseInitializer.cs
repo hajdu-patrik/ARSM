@@ -6,7 +6,7 @@ namespace AutoService.ApiService.DataInitialization;
 /** Startup database preparation: migrations, the legacy backfill cleanup and data normalization; it seeds no data. */
 public static partial class DatabaseInitializer
 {
-    // Azure sets it to false and migrates through the --migrate-database job instead.
+    // Set it to false to migrate through the --migrate-database command instead.
     public const string MigrateOnStartupKey = "Database:MigrateOnStartup";
 
     /** True unless Database:MigrateOnStartup is false, so local, CI and test stacks keep migrating at startup. */

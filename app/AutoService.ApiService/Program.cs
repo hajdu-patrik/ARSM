@@ -221,15 +221,15 @@ builder.Services.AddSingleton<ICompanyProfileWriteBack, CompanyProfileWriteBack>
 builder.Services.AddSingleton<IProfilePictureProcessor, SkiaProfilePictureProcessor>();
 builder.Services.AddProfilePictureObjectStorage(builder.Configuration);
 builder.Services.AddArsmDataProtection(builder.Configuration);
-// Communication Services sender when Email:Endpoint is set, otherwise a logging no-op (dev, test instance, CI, unit tests).
-builder.Services.AddArsmEmail(builder.Configuration);
+// No mail provider is wired up: the logging no-op sender records each mail and sends nothing.
+builder.Services.AddArsmEmail();
 builder.Services.AddHostedService<ExpiredTokenCleanupService>();
 // Options emitted by app.UseHsts(); preload stays off so no host is committed to browser preload lists.
 builder.Services.AddHsts(HstsConfiguration.Configure);
 
 var app = builder.Build();
 
-// The Azure migration job: migrates as the administrator and provisions arsm_app; it serves no HTTP.
+// Migration command mode: migrates as the administrator and provisions arsm_app; it serves no HTTP.
 if (DatabaseMigrationCommand.IsRequested(args))
 {
     return await DatabaseMigrationCommand.RunAsync(app, CancellationToken.None);

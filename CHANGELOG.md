@@ -38,6 +38,13 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
 
 ### Changed
+- NuGet security updates (2026-12-23, owner request): the `Microsoft.AspNetCore.*` and `Microsoft.EntityFrameworkCore.*`
+  packages and `dotnet-ef` move from 10.0.15 to 10.0.16 (GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr). Two transitive pins
+  lift packages whose parents still ask for a vulnerable version: `Microsoft.Bcl.Cryptography` 10.0.16 in the ApiService
+  (GHSA-jhxf-6qff-p2jg) and `YamlDotNet` 18.1.2 in the AppHost (GHSA-r5w3-c3gf-w53h), the latter 3 days old and taken
+  before the 7-day age rule by owner decision. All four AppHost lock files are regenerated. `validate.py`, 1324 unit tests,
+  334 script tests and the locked restores green; HTTP, SQL and E2E suites not run.
+  _Dev time: ~4 min wall-clock (2026-12-23 10:02 to 10:06 +01:00). cost: not measured._
 - Diff-scoped E2E in CI and in the pre-push gate, HTTP and SQL suites only locally (2026-11-28, owner decision, to cut
   GitHub Actions time; replaces the 2026-11-27 entry below): the `changes` job of `tests.yml` runs
   `scripts/select-e2e-specs.py --base <last passing sha>` and hands the result to `e2e-playwright` as `e2e_specs`. An
@@ -213,6 +220,15 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   _Dev time: ~15 min wall-clock. ~$0.28-0.41 (all sonnet, output-token-only estimate, a lower bound, not a bill)._
 
 ### Removed
+- Azure support (2026-12-23, owner decision: the Azure for Students credit expired and production at arsm.hu was shut
+  down, so the app runs only locally through the AppHost). Gone are `deploy/azure/`, the deployment guide,
+  `scripts/deploy-azure.py` with `scripts/azure_deploy/` and their tests, the `AzureBlob` providers of object storage and
+  DataProtection, the Communication Services mail sender with the `Email:*` settings, the five `Azure.*` packages and the
+  deploy-only keys of `.env.example`. `S3` and `FileSystem` stay, an explicit `AzureBlob` value now fails startup, and mail
+  always goes to the logging no-op sender. No API, schema or UI change. The last commit holding the kit is `a5dcb4e`.
+  Tests: 1324 unit tests and 334 script tests green; HTTP, SQL and E2E suites not run.
+  _Dev time: ~12 min wall-clock (2026-12-23 09:46 to 09:58 +01:00, one `arsm-chain` run finished by hand). ~$0.8 (sonnet,
+  output-token-only estimate of 78k tokens; excludes input and cache tokens and the hand-finished part)._
 - Repository cleanup (2026-11-28, owner request): the kit of the removed local test instance (`deploy/local-test`,
   `deploy/docs/deployment-local-test.md`, `tests/Scripts/test_local_test_build_images.py`, its `.gitattributes` rule and
   the references in the READMEs and `CLAUDE.md` files), the one-off profile-picture storage migration (shipped

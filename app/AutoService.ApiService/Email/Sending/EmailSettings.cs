@@ -1,12 +1,7 @@
 namespace AutoService.ApiService.Email.Sending;
 
-/** E-mail settings from the Email section; a blank Endpoint selects the logging no-op sender. */
+/** Sender addresses and public link base used by the mailers; all blank while no mail provider exists. */
 public sealed record EmailSettings(
-    string? Endpoint,
-    string? ManagedIdentityClientId,
     string From,
     string ReplyTo,
-    string PublicUrl)
-{
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(Endpoint);
-}
+    string PublicUrl);

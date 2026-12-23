@@ -14,7 +14,7 @@ public static class ObjectStorageSettingsResolver
         key => $"Object storage setting '{ConfigurationSection}:{key}' is missing. Run through AppHost (Aspire injects it), or set it in appsettings.Local.json or the '{ConfigurationSection}__{key}' environment variable.",
         "local value");
 
-    /** Reads 'ObjectStorage:Provider': S3 (default when unset, so existing configs keep working) or AzureBlob. */
+    /** Reads 'ObjectStorage:Provider': S3 (default when unset, so existing configs keep working). */
     public static ObjectStorageProvider ResolveProvider(IConfiguration configuration)
     {
         var value = ResolveRawValue(configuration, "Provider");
@@ -29,18 +29,8 @@ public static class ObjectStorageSettingsResolver
             .FirstOrDefault(name => string.Equals(name, trimmed, StringComparison.OrdinalIgnoreCase));
 
         return providerName is null
-            ? throw new InvalidOperationException($"Object storage setting '{ConfigurationSection}:Provider' must be 'S3' or 'AzureBlob'.")
+            ? throw new InvalidOperationException($"Object storage setting '{ConfigurationSection}:Provider' must be 'S3'.")
             : Enum.Parse<ObjectStorageProvider>(providerName);
-    }
-
-    /** Resolves the Azure Blob settings (the container name reuses 'BucketName'), failing fast like the S3 set. */
-    public static AzureBlobStorageSettings ResolveAzureBlob(IConfiguration configuration)
-    {
-        return new AzureBlobStorageSettings(
-            ServiceUri: ResolveHttpsUri(configuration, "ServiceUrl"),
-            ManagedIdentityClientId: ResolveGuid(configuration, "ManagedIdentityClientId"),
-            ContainerName: ResolveRequiredValue(configuration, "BucketName"),
-            AutoCreateContainer: ResolveRequiredFlag(configuration, "AutoCreateBucket"));
     }
 
     /** Resolves the complete object-storage settings set and fails fast on invalid configuration. */
@@ -59,10 +49,6 @@ public static class ObjectStorageSettingsResolver
     }
 
     private static string ResolveRequiredValue(IConfiguration configuration, string key) => Reader.ReadRequired(configuration, key);
-
-    private static Uri ResolveHttpsUri(IConfiguration configuration, string key) => Reader.ReadHttpsUri(configuration, key);
-
-    private static string ResolveGuid(IConfiguration configuration, string key) => Reader.ReadGuid(configuration, key);
 
     /** Reads a required boolean setting and rejects blank or unparsable values. */
     private static bool ResolveRequiredFlag(IConfiguration configuration, string key)

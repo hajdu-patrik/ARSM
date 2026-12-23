@@ -1,6 +1,6 @@
 namespace AutoService.ApiService.Configuration;
 
-/** Reads '{Section}__{key}' environment variables over configuration and checks required, https and GUID values. */
+/** Reads '{Section}__{key}' environment variables over configuration and checks required values. */
 internal sealed class EnvironmentFirstSettingReader(
     string section,
     string label,
@@ -34,31 +34,5 @@ internal sealed class EnvironmentFirstSettingReader(
         }
 
         return value;
-    }
-
-    /** Reads a required setting that must be an absolute https URI. */
-    internal Uri ReadHttpsUri(IConfiguration configuration, string key)
-    {
-        var value = ReadRequired(configuration, key);
-
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
-        {
-            throw new InvalidOperationException($"{label} '{section}:{key}' must be an absolute https URL.");
-        }
-
-        return uri;
-    }
-
-    /** Reads a required setting that must be a GUID and returns it in canonical form. */
-    internal string ReadGuid(IConfiguration configuration, string key)
-    {
-        var value = ReadRequired(configuration, key);
-
-        if (!Guid.TryParse(value, out var parsed))
-        {
-            throw new InvalidOperationException($"{label} '{section}:{key}' must be a GUID.");
-        }
-
-        return parsed.ToString();
     }
 }

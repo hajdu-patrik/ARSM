@@ -26,7 +26,7 @@ English version: [README.md](README.md)
 | ----- | ------------ |
 | Backend | .NET 10, ASP.NET Core, EF Core, ASP.NET Core Identity, JWT sütik, QuestPDF |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query |
-| Adatok | PostgreSQL (helyben 18, élesben 17), S3-kompatibilis objektumtár (helyben RustFS, élesben Azure Blob) |
+| Adatok | PostgreSQL, S3-kompatibilis objektumtár (helyben RustFS) |
 | Orkesztráció | .NET Aspire (`app/AutoService.AppHost`) |
 
 ## A repó felépítése
@@ -37,8 +37,8 @@ English version: [README.md](README.md)
 | `app/AutoService.WebUI` | React frontend és a Playwright E2E tesztjei |
 | `app/AutoService.AppHost`, `app/AutoService.ServiceDefaults` | Aspire orkesztráció és közös szolgáltatás-alapbeállítások |
 | `tests` | HTTP- (`tests/API`), SQL- (`tests/Database`), xUnit- (`tests/AutoService.UnitTests`) és szkripttesztek |
-| `scripts` | `validate.py` kapu, `pre-push.py`, helyi tesztfuttató, `deploy-azure.py` |
-| `deploy` | Az Azure éles csomag és a tokenkapu; leírások a `deploy/docs` mappában |
+| `scripts` | `validate.py` kapu, `pre-push.py`, helyi tesztfuttató |
+| `deploy` | A konténerképek fájljai (API, WebUI Nginx-szel) és a tokenkapu |
 
 ## Helyi futtatás
 
@@ -73,14 +73,7 @@ Az AppHost elindítja a PostgreSQL-t, a RustFS-t, az API-t és a Vite fejlesztő
 Minden push lefuttatja a push előtti kaput; a GitHub Actions megismétli (`.github/workflows/`), a nehéz jobokat csak
 azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez kiválasztott spec-eket futtatja, a HTTP- és SQL-tesztek csak helyben futnak. A tesztjelentések szűrt formában a `tests/.artifacts/` mappába kerülnek.
 
-## Környezetek és kiadás
-
-| | `https://arsm.hu` (éles) |
-| --- | --- |
-| Hol fut | Azure Container Apps, PostgreSQL Flexible Server, Blob Storage |
-| Frissítés | Kézzel, egy kiválasztott commitból |
-| Adatok | Külön éles adatbázis |
-| Hozzáférés | Tokenkapu oldalkonténerként (`ARSM_PROD_GATE_TOKEN`) |
+## Kiadás
 
 Így jut ki egy változás:
 
@@ -88,22 +81,13 @@ azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez k
    `CHANGELOG.md` bejegyzést, majd a commit a `main`-re kerül. A távoli repóban csak a `main` létezik.
 2. **Push.** A `git push origin main` előbb lefuttatja a push előtti kaput (validate, backend, frontend,
    a diff által érintett E2E spec-ek, HTTP- és SQL-tesztek eldobható konténereken).
-3. **Éles kiadás.** Ha helyben minden rendben, abból a klónból, amelyben az éles `.env` van (előtte
-   `az login`): `python scripts/deploy-azure.py release --commit <sha>`. Megépíti és feltölti a commit szerint
-   címkézett három képet, lefuttatja az `arsm-migrate` jobot (migrációk és az `arsm_app` szerepkör), és csak ennek
-   sikere után állítja át az `arsm-api` és `arsm-web` alkalmazást új revízióra. Ha a migráció elbukik, a kiadás
-   megáll, és a régi verzió szolgál tovább. Ellenőrzés: `curl -sS -o /dev/null -w "%{http_code}\n" https://arsm.hu/alive`
-   (token nélkül a kapu 401-et ad), utána bejelentkezés és egy árajánlat-PDF letöltése.
 
 A függőségeket kézzel, a `.claude/skills/dependency-upgrade/SKILL.md` szerint frissítjük, ugyanezen az úton.
-
-Részletek: [deploy/docs/deployment-azure.md](deploy/docs/deployment-azure.md) (a `.env` kulcsai, első beállítás,
-riasztások, üzemeltetés).
 
 ## Konfiguráció és titkok
 
 - Titok nem kerül gitbe: az API-beállítások az `appsettings.Local.json`-ban, a tesztértékek a `tests/.env`-ben és a
-  `.secrets`-ben, a telepítési és MCP-értékek a gyökér `.env`-ben vannak; mindegyikhez van követett sablon
+  `.secrets`-ben, az MCP-, kapu- és céges fejléc-értékek a gyökér `.env`-ben vannak; mindegyikhez van követett sablon
   (`*.template.json`, `*.example`).
 - Élesben kötelező a valódi `AllowedHosts` és `Cors:AllowedOrigins`, a HTTPS és a `Deployment:RateLimiterTopology=SingleInstance`
   (a kéréskorlátok, a kitiltások és a munkamenet-határidők folyamaton belüliek).

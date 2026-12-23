@@ -17,7 +17,7 @@ class SelectGroupsTests(unittest.TestCase):
         self.assertEqual(changes.select_groups([]), set())
 
     def test_documentation_and_deployment_need_no_job(self) -> None:
-        files = ["CHANGELOG.md", "app/AutoService.WebUI/CLAUDE.md", "docs/guide.txt", "deploy/azure/main.bicep", ".claude/agents/a.md", "tests/Scripts/test_x.py"]
+        files = ["CHANGELOG.md", "app/AutoService.WebUI/CLAUDE.md", "docs/guide.txt", "deploy/api.Dockerfile", ".claude/agents/a.md", "tests/Scripts/test_x.py"]
         self.assertEqual(changes.select_groups(files), set())
 
     def test_webui_change_needs_only_the_webui_group(self) -> None:

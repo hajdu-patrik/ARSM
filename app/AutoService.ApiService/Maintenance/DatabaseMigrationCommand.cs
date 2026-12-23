@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace AutoService.ApiService.Maintenance;
 
-/** Command mode of the Azure migration job: migrates as the administrator, then provisions the DML-only app role. */
+/** Migration command mode: migrates as the administrator, then provisions the DML-only app role. */
 public static class DatabaseMigrationCommand
 {
     // Argument that switches the host from serving requests to migrating the database.

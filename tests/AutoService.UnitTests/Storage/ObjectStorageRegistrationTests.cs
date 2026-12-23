@@ -1,14 +1,13 @@
 using Amazon.S3;
 using AutoService.ApiService.Storage;
 using AutoService.UnitTests.Configuration;
-using Azure.Storage.Blobs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using static AutoService.UnitTests.Storage.ObjectStorageTestConfig;
 
 namespace AutoService.UnitTests.Storage;
 
-/** The provider switch of the DI wiring: what each provider registers, fail-fast settings, key format. */
+/** The DI wiring of object storage: what S3 registers, fail-fast settings, key format. */
 [Collection(ProcessEnvironmentCollection.Name)]
 public sealed class ObjectStorageRegistrationTests : IDisposable
 {
@@ -36,7 +35,6 @@ public sealed class ObjectStorageRegistrationTests : IDisposable
         Assert.Equal(typeof(S3ProfilePictureStorage), ImplementationOf(services, typeof(IProfilePictureStorage)));
         Assert.Equal(typeof(ObjectStorageBucketInitializer), ImplementationOf(services, typeof(IHostedService)));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ObjectStorageSettings));
-        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(AzureBlobStorageSettings));
     }
 
     [Fact]
@@ -52,32 +50,14 @@ public sealed class ObjectStorageRegistrationTests : IDisposable
     }
 
     [Fact]
-    public void The_azure_blob_provider_registers_its_own_storage_check_and_container_client()
-    {
-        var services = Register(AzureValues());
-        using var provider = services.BuildServiceProvider();
-
-        Assert.Equal(typeof(AzureBlobProfilePictureStorage), ImplementationOf(services, typeof(IProfilePictureStorage)));
-        Assert.Equal(typeof(AzureBlobContainerInitializer), ImplementationOf(services, typeof(IHostedService)));
-        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(ObjectStorageSettings));
-        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(IAmazonS3));
-        var container = provider.GetRequiredService<BlobContainerClient>();
-        Assert.Equal(new Uri("https://arsmst.blob.core.windows.net/arsm-profile-pictures"), container.Uri);
-        Assert.Equal("arsm-profile-pictures", container.Name);
-    }
-
-    [Fact]
     public void A_misconfigured_provider_fails_at_registration_not_at_the_first_request()
     {
         var s3 = S3Values();
         s3.Remove("ObjectStorage:BucketName");
-        var azure = AzureValues();
-        azure["ObjectStorage:ServiceUrl"] = "http://insecure.example.test";
         var unknown = S3Values();
         unknown["ObjectStorage:Provider"] = "Redis";
 
         Assert.Throws<InvalidOperationException>(() => Register(s3));
-        Assert.Throws<InvalidOperationException>(() => Register(azure));
         Assert.Throws<InvalidOperationException>(() => Register(unknown));
     }
 

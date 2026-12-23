@@ -3,6 +3,8 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
+    <!-- Transitive pin over Aspire (GHSA-r5w3-c3gf-w53h); drop it once Aspire ships 18.1.2 or newer. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <PropertyGroup>

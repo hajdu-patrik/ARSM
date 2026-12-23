@@ -1,6 +1,6 @@
 namespace AutoService.ApiService.Email.Sending;
 
-/** Sender used when no mail endpoint is configured (dev, test instance, CI, unit tests); logs the mail and sends nothing. */
+/** The only registered sender; logs the mail and sends nothing. */
 public sealed class LoggingNoOpEmailSender(ILogger<LoggingNoOpEmailSender> logger) : IEmailSender
 {
     public Task<EmailSendResult> SendAsync(EmailMessage message, CancellationToken cancellationToken)

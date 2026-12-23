@@ -2,7 +2,7 @@ using AutoService.ApiService.Email.Sending;
 
 namespace AutoService.UnitTests.Email;
 
-/** Subject and recipient are cleaned before they reach an RFC 5322 header. */
+/** The subject is cleaned before it reaches an RFC 5322 header. */
 public sealed class EmailHeaderSanitizerTests
 {
     private const string Emoji = "\U0001F600";
@@ -78,34 +78,5 @@ public sealed class EmailHeaderSanitizerTests
 
         Assert.Equal(new string('a', 249) + Ellipsis, result);
         Assert.DoesNotContain(result, char.IsSurrogate);
-    }
-
-    [Theory]
-    [InlineData("info@arsm.hu")]
-    [InlineData("first.last+tag@example.co.uk")]
-    [InlineData("a@b")]
-    public void IsSingleAddress_accepts_a_bare_address(string address)
-    {
-        Assert.True(EmailHeaderSanitizer.IsSingleAddress(address));
-    }
-
-    [Theory]
-    [InlineData("ARSM <info@arsm.hu>")]
-    [InlineData("<info@arsm.hu>")]
-    [InlineData("a@example.com, b@example.com")]
-    [InlineData("a@example.com;b@example.com")]
-    [InlineData("a@example.com b@example.com")]
-    [InlineData(" a@example.com")]
-    [InlineData("a@example.com\r\nBcc: b@example.com")]
-    [InlineData("a@@example.com")]
-    [InlineData("a@b@example.com")]
-    [InlineData("\"quoted\"@example.com")]
-    [InlineData("noatsign.example.com")]
-    [InlineData("@example.com")]
-    [InlineData("a@")]
-    [InlineData("")]
-    public void IsSingleAddress_rejects_names_lists_whitespace_and_a_second_at_sign(string address)
-    {
-        Assert.False(EmailHeaderSanitizer.IsSingleAddress(address));
     }
 }

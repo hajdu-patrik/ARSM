@@ -28,7 +28,7 @@
 
 - Keep `apiservice` receiving `DataProtection__Provider=FileSystem` and `DataProtection__KeyDirectory` (`.dataprotection-keys` under `AppHostDirectory`, resolved with `Path.GetFullPath`, gitignored); the API persists its unencrypted development DataProtection key ring there (see its `CLAUDE.md`).
 
-- Pass no `Email__*` setting to `apiservice`: without `Email__Endpoint` the API uses its logging no-op sender, so development never sends real mail (owner decision 2026-11-07; production mail goes through Azure Communication Services, see `deploy/CLAUDE.md`).
+- Pass no `Email__*` setting to `apiservice`: the API reads none and always uses its logging no-op sender, so no real mail is ever sent.
 
 ## Runtime Anchors
 

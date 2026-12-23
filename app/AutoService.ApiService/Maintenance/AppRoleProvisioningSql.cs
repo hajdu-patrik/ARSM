@@ -5,7 +5,7 @@ namespace AutoService.ApiService.Maintenance;
 /** Statements that create or update the DML-only login role; the password travels only as a bound parameter. */
 internal static class AppRoleProvisioningSql
 {
-    // Must match the Username of the API's db-connection secret in deploy/azure/main.bicep.
+    // Must match the Username of the connection string the API uses to run as this role.
     public const string RoleName = "arsm_app";
 
     public const string PasswordParameterName = "password";

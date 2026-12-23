@@ -8,9 +8,8 @@
 - Shared defaults: `app/AutoService.ServiceDefaults`
 - Tests: `tests` (the HTTP and SQL suites, the Python checks and the xUnit project `tests/AutoService.UnitTests`)
 - Automation scripts: `scripts`
-- Deployment kit: `deploy` (Azure production `https://arsm.hu`: `deploy/docs/deployment-azure.md`).
+- Container image files: `deploy`. Nothing is deployed: the app runs only locally through the AppHost (rule in `deploy/CLAUDE.md`).
   Only placeholder `*.example` templates of secret files are tracked.
-  Azure runs only on the free Azure for Students credit, never on the owner's own money (rule in `deploy/CLAUDE.md`).
 
 ## Model Selection (Auto)
 
@@ -75,8 +74,7 @@
   only. The CI repo gate is `python scripts/validate.py --all --skip-build`; it runs on every push, the heavy CI
   jobs only on the paths `scripts/ci-changes.py` maps to them. CI E2E runs only the specs
   `scripts/select-e2e-specs.py` selects for the diff from the last passing base (skipped when empty, full suite on
-  ALL or an unknown base); the HTTP and SQL suites run only locally in the pre-push `api-suites` stage, and the
-  production deploy runs no tests and checks no CI.
+  ALL or an unknown base); the HTTP and SQL suites run only locally in the pre-push `api-suites` stage.
 - Skipping the workflow never waives Decision Ownership, Security and Secrets, Engineering
   Guardrails, Core Invariants, or Version Control Attribution. Those apply to every task.
 
@@ -195,7 +193,7 @@
 - ServiceDefaults: `app/AutoService.ServiceDefaults/CLAUDE.md`
 - Tests: `tests/CLAUDE.md`
 - Scripts: `scripts/CLAUDE.md`
-- Deployment kit: `deploy/CLAUDE.md`
+- Container image files: `deploy/CLAUDE.md`
 
 ## Changelog & Development Metrics
 
