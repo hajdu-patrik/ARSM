@@ -70,6 +70,10 @@ The AppHost starts PostgreSQL, RustFS, the API and the Vite dev server with `VIT
 | Local suites against a running AppHost | `python scripts/run-local-test-suite.py [playwright\|http\|sql]` |
 | Unit tests | `dotnet test` in `app/` |
 
+`python scripts/arsm.py install` sets up the `arsm` command with tab completion (PowerShell, cmd.exe with Clink, bash):
+`arsm validate`, `arsm pre-push` and `arsm test [playwright|http|sql]` run the three scripts above from any folder,
+`arsm help` lists them and `arsm <command> --help` shows the options.
+
 Every push runs the pre-push gate; GitHub Actions repeats it (`.github/workflows/`), running the heavy jobs only for
 the paths a change touches; CI E2E runs only the specs selected for the diff, and the HTTP and SQL suites run on throwaway containers. Test reports go to `tests/.artifacts/` in sanitized form.
 The jobs run on the owner's machine while it is on, else on GitHub's runners.

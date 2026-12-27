@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Sequence
 from urllib.parse import unquote, urlparse
 
+from arsm_cli.terminal import HelpParser
 from httpyac_summary import _extract_json_payload, extract_failed_http_requests, extract_http_summary
 from test_suite_secrets import POSTGRES_URI_PATTERN, EnvironmentLoader, OutputSanitizer
 
@@ -389,16 +390,21 @@ class LocalTestRunner:
         raise RuntimeError(f"Required command not found: {name}")
 
 
-def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run ARSM local test suites with sanitized output.")
+def build_parser() -> argparse.ArgumentParser:
+    parser = HelpParser(description="Run ARSM local test suites with sanitized output.", examples=("", "http sql"))
     parser.add_argument(
         "targets",
         nargs="*",
         choices=("all", *TARGET_ORDER),
         default=["all"],
-        help="Suites to run. Default: all.",
+        metavar="SUITE",
+        help=f"Suites to run: {', '.join(('all', *TARGET_ORDER))}. Default: all.",
     )
-    return parser.parse_args(argv)
+    return parser
+
+
+def parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    return build_parser().parse_args(argv)
 
 
 def normalize_targets(raw_targets: Sequence[str]) -> list[str]:

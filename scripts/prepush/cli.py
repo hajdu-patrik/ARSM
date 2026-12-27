@@ -7,6 +7,8 @@ import signal
 import sys
 from typing import Callable, Sequence
 
+from arsm_cli.terminal import HelpParser
+
 from . import api_suites, frontend, stages
 from .constants import STAGE_NAMES
 from .environment import Context, build_context
@@ -24,10 +26,10 @@ EXIT_PASS, EXIT_FAIL, EXIT_SETUP, EXIT_INTERRUPTED = 0, 1, 2, 130
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="pre-push.py",
+    parser = HelpParser(
         description="Mandatory local pre-push gate that mirrors CI; the git hook always runs every stage. "
         f"Stages in order: {', '.join(STAGE_NAMES)}. Exit 0 pass, 1 failure, 2 setup error, 130 interrupted.",
+        examples=("", "--only backend", "--skip-e2e"),
     )
     parser.add_argument("--skip-e2e", action="store_true", help="Skip the e2e stage.")
     parser.add_argument("--skip-api-suites", action="store_true", help="Skip the api-suites stage (HTTP and SQL on the disposable stack).")

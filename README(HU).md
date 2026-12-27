@@ -70,6 +70,10 @@ Az AppHost elindítja a PostgreSQL-t, a RustFS-t, az API-t és a Vite fejlesztő
 | Helyi tesztcsomagok futó AppHost ellen | `python scripts/run-local-test-suite.py [playwright\|http\|sql]` |
 | Unit tesztek | `dotnet test` az `app/` mappában |
 
+A `python scripts/arsm.py install` beállítja az `arsm` parancsot tabos kiegészítéssel (PowerShell, cmd.exe Clinkkel,
+bash): az `arsm validate`, az `arsm pre-push` és az `arsm test [playwright|http|sql]` bármelyik mappából a fenti három
+szkriptet futtatja, az `arsm help` felsorolja őket, az `arsm <parancs> --help` a kapcsolókat mutatja.
+
 Minden push lefuttatja a push előtti kaput; a GitHub Actions megismétli (`.github/workflows/`), a nehéz jobokat csak
 azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez kiválasztott spec-eket futtatja, a HTTP- és SQL-tesztek eldobható konténereken futnak. A tesztjelentések szűrt formában a `tests/.artifacts/` mappába kerülnek.
 A jobok a tulajdonos gépén futnak, amíg az be van kapcsolva, különben a GitHub runnerein.

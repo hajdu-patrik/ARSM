@@ -9,6 +9,13 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
 ## [Unreleased]
 
 ### Added
+- The `arsm` command (2026-12-27, owner request, so every project's command line looks finished): `arsm validate`,
+  `arsm pre-push` and `arsm test` run the existing scripts with the same flags, output and exit codes; `arsm help` shows them in
+  groups with the ARSM logo and accent colour, `--help` of all three ends with examples, and an unknown command names
+  the closest one. `python scripts/arsm.py install` puts the command on PATH and adds tab completion for PowerShell,
+  cmd.exe (Clink) and bash, generated from the scripts' own parsers. The scripts, the git hook and CI are called as before.
+  `validate.py` gate (size, shadows) and 341 script tests green; HTTP, SQL and E2E suites not run.
+  _Dev time: ~4 min wall-clock (2026-12-27 20:09, the first edit, to 20:13). cost: not measured._
 - Test-user seed (2026-11-28, owner request, so the test accounts survive a database reset, production included):
   `Data/TestUserSeedInitializer` runs right after the admin bootstrap in every environment and creates the
   `Seed:TestUsers` accounts (the `Bootstrap:Admin` fields plus `Admin`) whose email and phone are still free; existing

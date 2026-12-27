@@ -58,6 +58,12 @@
   `appsettings.Local.json` and on an in-use gate API port. It never touches the dev database.
   Prints a summary table; non-zero exit on failure. `git push --no-verify` is an
   exception only. The CI repo gate is `python scripts/validate.py --all --skip-build` followed by `python -m unittest discover -s tests/Scripts` (same job).
+- `arsm.py` (package `scripts/arsm_cli/`): the `arsm` command for people; hooks, CI and agents keep calling the scripts
+  directly. `cli.py` holds the command table and runs `validate.py`, `pre-push.py` and `run-local-test-suite.py` (`arsm test`)
+  in-process through their `build_parser()` and `main(argv)`, so flags, output and exit codes are theirs. `terminal.py` is
+  the look (the WebUI accent colour, the logo, `HelpParser` for every help page; `NO_COLOR` and pipes stay plain).
+  `completion.py` generates the PowerShell, Clink and bash completion from those parsers: a new flag or choice is
+  completed after the next `arsm install`, which writes the launcher, the completion and one marked profile block.
 - `ci-changes.py`: the `changes` job of both CI workflows. Prints `webui`, `backend` and `suites` (HTTP and SQL) as `GITHUB_OUTPUT`
   lines for the diff from `--base` to HEAD; `repo-gate` needs none of them. The base is the last commit that workflow
   passed on, so a change whose run was cancelled or failed is still covered. Markdown, `docs/`, `deploy/`, `.claude/`,

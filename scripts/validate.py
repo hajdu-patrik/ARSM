@@ -14,6 +14,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable, Sequence
 
+from arsm_cli.terminal import HelpParser
+
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 WEBUI = APP / "AutoService.WebUI"
@@ -180,14 +182,19 @@ def stage_security(files: list[str], forced: bool) -> StageResult:
     return result
 
 
-def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Deterministic ARSM validation gate.")
+def build_parser() -> argparse.ArgumentParser:
+    parser = HelpParser(description="Deterministic ARSM validation gate. Exit 0 pass, 1 failure, 2 git error.",
+                        examples=("", "--base main", "--all --security"))
     parser.add_argument("--all", action="store_true", help="Check every tracked file instead of the diff.")
     parser.add_argument("--base", default="HEAD", help="Git ref the diff is taken against (default: HEAD).")
     parser.add_argument("--security", action="store_true", help="Run the security stage even without manifest changes.")
     parser.add_argument("--skip-build", action="store_true", help="Skip the tsc/eslint and dotnet build stages.")
     parser.add_argument("--json", action="store_true", help="Print the JSON summary instead of the table.")
-    return parser.parse_args(argv)
+    return parser
+
+
+def parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    return build_parser().parse_args(argv)
 
 
 def main(argv: Sequence[str]) -> int:
