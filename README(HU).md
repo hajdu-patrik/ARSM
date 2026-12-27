@@ -72,7 +72,7 @@ Az AppHost elindítja a PostgreSQL-t, a RustFS-t, az API-t és a Vite fejlesztő
 
 Minden push lefuttatja a push előtti kaput; a GitHub Actions megismétli (`.github/workflows/`), a nehéz jobokat csak
 azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez kiválasztott spec-eket futtatja, a HTTP- és SQL-tesztek csak helyben futnak. A tesztjelentések szűrt formában a `tests/.artifacts/` mappába kerülnek.
-A tulajdonos saját pushai és pull requestjei a saját gépén futnak, amíg az be van kapcsolva; minden más a GitHub runnerein fut.
+A jobok a tulajdonos gépén futnak, amíg az be van kapcsolva, különben a GitHub runnerein.
 
 ## Kiadás
 
