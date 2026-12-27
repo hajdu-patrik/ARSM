@@ -20,7 +20,9 @@ jobs:
   # Decides which jobs below this push needs; the base is the last commit this workflow passed on,
   # so a change whose run was cancelled or failed is still covered by the next run.
   changes:
-    runs-on: ubuntu-latest
+    # The owner's own pushes and pull requests run on the owner's machine while it is on (it keeps the variable LOCAL_RUNNER a few
+    # minutes ahead of the clock); anything else, forks and re-runs included, runs on GitHub's runner.
+    runs-on: &linux ${{ github.run_attempt == 1 && github.actor == github.repository_owner && (github.event_name == 'push' && github.event.repository.pushed_at < fromJSON(vars.LOCAL_RUNNER || '{}').unix || github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.updated_at < fromJSON(vars.LOCAL_RUNNER || '{}').iso) && 'razerblade16-local' || 'ubuntu-latest' }}
     permissions:
       contents: read
       actions: read
@@ -63,7 +65,7 @@ jobs:
   e2e-playwright:
     needs: changes
     if: needs.changes.outputs.webui == 'true' && needs.changes.outputs.e2e_specs != ''
-    runs-on: ubuntu-latest
+    runs-on: *linux
     timeout-minutes: 45
     defaults:
       run:
@@ -94,11 +96,13 @@ jobs:
 
     # vite-plugin-mkcert uses an mkcert found on PATH instead of downloading one through the
     # rate-limited GitHub API.
+    # The owner's machine has it already, and no sudo.
     - name: Install mkcert
+      if: runner.environment == 'github-hosted'
       run: sudo apt-get update && sudo apt-get install -y mkcert libnss3-tools
 
     - name: Install Playwright Chromium
-      run: npx playwright install --with-deps chromium
+      run: npx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
 
     # Only the bundler: the frontend-build job of the .NET workflow does the type-check.
     - name: Build the production bundle
