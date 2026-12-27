@@ -330,3 +330,5 @@ app.MapDefaultEndpoints();
 app.Run();
 
 return 0;
+
+// temporary: makes CI build the backend

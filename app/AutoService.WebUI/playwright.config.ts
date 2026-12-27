@@ -47,3 +47,5 @@ export default defineConfig({
     timeout: 120_000,
   },
 });
+
+// temporary: makes CI run the whole suite
