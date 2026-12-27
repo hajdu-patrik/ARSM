@@ -43,7 +43,7 @@ public sealed class SessionRevocationPersistenceTests
         Assert.Equal(DateTimeKind.Utc, staged.Kind);
         Assert.Equal(0, staged.Ticks % TimeSpan.TicksPerSecond);
         Assert.True(Seconds(staged) > beforeSeconds);
-        Assert.Equal(staged, service.IssueTimeUtc(person.Id, DateTime.UtcNow));
+        Assert.Equal(staged, service.IssueTimeUtc(person.Id, staged.AddSeconds(-1)));
         Assert.True(service.IsRevoked(person.Id, staged.AddSeconds(-1)));
         Assert.False(service.IsRevoked(person.Id, staged));
     }
