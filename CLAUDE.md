@@ -74,7 +74,8 @@
   only. The CI repo gate is `python scripts/validate.py --all --skip-build`; it runs on every push, the heavy CI
   jobs only on the paths `scripts/ci-changes.py` maps to them. CI E2E runs only the specs
   `scripts/select-e2e-specs.py` selects for the diff from the last passing base (skipped when empty, full suite on
-  ALL or an unknown base); the HTTP and SQL suites run only locally in the pre-push `api-suites` stage.
+  ALL or an unknown base); the HTTP and SQL suites run in the pre-push `api-suites` stage and, through
+  the same stage, in the `api-suites` job of `tests.yml` when the diff touches the backend or the suites.
 - Skipping the workflow never waives Decision Ownership, Security and Secrets, Engineering
   Guardrails, Core Invariants, or Version Control Attribution. Those apply to every task.
 

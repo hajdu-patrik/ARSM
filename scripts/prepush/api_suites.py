@@ -1,4 +1,4 @@
-"""API-suites stage: HTTP and SQL suites on a disposable stack; CI no longer runs them."""
+"""API-suites stage: HTTP and SQL suites on a disposable stack; the pre-push gate and CI run them."""
 
 from __future__ import annotations
 

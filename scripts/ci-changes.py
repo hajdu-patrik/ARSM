@@ -9,16 +9,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GROUPS = ("webui", "backend")
+GROUPS = ("webui", "backend", "suites")
 
 # Paths no heavy job reads; repo-gate still runs on every push.
 NO_JOB_PREFIXES = ("docs/", "deploy/", ".claude/", ".vscode/", ".githooks/", "tests/Scripts/",
-                   "tests/API/", "tests/Database/", "scripts/")
+                   "scripts/")
 NO_JOB_FILES = {".env.example", ".secrets.example", ".gitignore"}
 # First match wins, so the WebUI rule has to stay ahead of the wider app/ rule.
 PREFIX_GROUPS: tuple[tuple[str, frozenset[str]], ...] = (
     ("app/AutoService.WebUI/", frozenset({"webui"})),
-    ("app/", frozenset({"backend"})),
+    ("app/", frozenset({"backend", "suites"})),
+    ("tests/API/", frozenset({"suites"})),
+    ("tests/Database/", frozenset({"suites"})),
     ("dotnet-tools.json", frozenset({"backend"})),
     ("tests/AutoService.UnitTests/", frozenset({"backend"})),
 )

@@ -30,6 +30,7 @@ jobs:
       webui: ${{ steps.diff.outputs.webui }}
       backend: ${{ steps.diff.outputs.backend }}
       e2e_specs: ${{ steps.e2e.outputs.e2e_specs }}
+      suites: ${{ steps.diff.outputs.suites }}
 
     steps:
     - uses: actions/checkout@v7
@@ -59,6 +60,48 @@ jobs:
           specs="$(python3 scripts/select-e2e-specs.py --base "$BASE")" || specs=ALL
         fi
         echo "e2e_specs=$specs" | tee -a "$GITHUB_OUTPUT"
+
+  # HTTP and SQL suites through the pre-push stage of the same name: throwaway PostgreSQL and RustFS containers and the
+  # API on an empty database. Every account and password is made up for the run, so no repository secret is needed.
+  api-suites:
+    needs: changes
+    if: needs.changes.outputs.suites == 'true'
+    runs-on: *linux
+    timeout-minutes: 45
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: 26
+
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.14'
+
+    - name: Make up the test accounts
+      run: |
+        awk '/SET_LOCAL_/ { cmd = "openssl rand -hex 12"; cmd | getline r; close(cmd); sub(/SET_LOCAL_[A-Z_]*/, "Ci" r "Aa1!") } { print }' tests/.env.example > tests/.env
+        dotnet dev-certs https
+
+    - name: Run the HTTP and SQL suites
+      run: python scripts/pre-push.py --only api-suites
+
+    - name: Upload the sanitized report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: api-suites-report
+        path: tests/.artifacts/test-suite-summary.json
+        retention-days: 7
 
   # Playwright E2E on the production bundle through vite preview; tests/e2e/support/api-mocks.ts answers
   # every /api/** call, so no backend or secret is needed and the API URL below is never contacted.

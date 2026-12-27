@@ -58,7 +58,7 @@
   `appsettings.Local.json` and on an in-use gate API port. It never touches the dev database.
   Prints a summary table; non-zero exit on failure. `git push --no-verify` is an
   exception only. The CI repo gate is `python scripts/validate.py --all --skip-build` followed by `python -m unittest discover -s tests/Scripts` (same job).
-- `ci-changes.py`: the `changes` job of both CI workflows. Prints `webui` and `backend` as `GITHUB_OUTPUT`
+- `ci-changes.py`: the `changes` job of both CI workflows. Prints `webui`, `backend` and `suites` (HTTP and SQL) as `GITHUB_OUTPUT`
   lines for the diff from `--base` to HEAD; `repo-gate` needs none of them. The base is the last commit that workflow
   passed on, so a change whose run was cancelled or failed is still covered. Markdown, `docs/`, `deploy/`, `.claude/`,
   `.vscode/`, `.githooks/` and `tests/Scripts/` need no heavy job, a path without a rule needs all of them, and an empty

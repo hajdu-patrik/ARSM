@@ -38,6 +38,12 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
 
 ### Changed
+- HTTP and SQL suites back in CI (2026-12-27, owner request; replaces that part of the 2026-11-28 entry below): the new
+  `api-suites` job of `tests.yml` runs `pre-push.py --only api-suites` when the diff touches the backend, `tests/API/` or
+  `tests/Database/` (new `suites` group of `ci-changes.py`). Accounts and passwords are made up for each run from
+  `tests/.env.example`, so no repository secret is needed. The job runs on the owner's machine while it is on, so it
+  costs no GitHub Actions time then. HTTP and SQL suites and the scripts suite green.
+  _Dev time: ~15 min wall-clock (2026-12-27 19:57 to 20:12 +01:00). cost: not measured._
 - NuGet and npm security updates (2026-12-23, owner request): the `Microsoft.AspNetCore.*` and `Microsoft.EntityFrameworkCore.*`
   packages and `dotnet-ef` move from 10.0.15 to 10.0.16 (GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr). Two transitive pins
   lift packages whose parents still ask for a vulnerable version: `Microsoft.Bcl.Cryptography` 10.0.16 in the ApiService

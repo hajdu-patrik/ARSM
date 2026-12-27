@@ -71,7 +71,7 @@ The AppHost starts PostgreSQL, RustFS, the API and the Vite dev server with `VIT
 | Unit tests | `dotnet test` in `app/` |
 
 Every push runs the pre-push gate; GitHub Actions repeats it (`.github/workflows/`), running the heavy jobs only for
-the paths a change touches; CI E2E runs only the specs selected for the diff, and the HTTP and SQL suites run only locally. Test reports go to `tests/.artifacts/` in sanitized form.
+the paths a change touches; CI E2E runs only the specs selected for the diff, and the HTTP and SQL suites run on throwaway containers. Test reports go to `tests/.artifacts/` in sanitized form.
 The jobs run on the owner's machine while it is on, else on GitHub's runners.
 
 ## Releases
