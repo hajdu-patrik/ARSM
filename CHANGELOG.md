@@ -480,6 +480,12 @@ continuation is not measured._
 _Dev time: ~33m wall-clock (2026-10-23 12:19 to 12:52 +02:00, one arsm-chain run with five sonnet packages and a fable plan, plus the hand-run suite re-run, gate and review). Cost: ~$1.0-5.2 output-token-only estimate (104k output tokens, sonnet packages and reviews, fable plan; excludes input tokens and cache, so a lower bound)._
 
 ### Security
+- `axios` 1.22.0 in the WebUI (2026-12-27, owner request): the range moves from `^1.21.1` to `^1.22.0` for GHSA-26pv-57r2-4g6r
+  (moderate: a request could leave a slash-only `baseURL`). 1.23.0 is 5 days old and waits for the 7-day rule. Its one
+  breaking note, which values count as header defaults, does not concern the client, which sets none. Regenerating the lock
+  file also moved the compiler alias `@typescript/native` from 7.0.2 to 7.1.2, inside its range. `npm audit` finds nothing;
+  the full pre-push gate ran on it.
+  _Dev time: ~10 min wall-clock (2026-12-27 22:10 to 22:20). cost: not measured._
 - Pentest fixes (2026-10-28), from a read-only audit (seven parallel reviews plus a non-destructive probe of teszt.arsm.hu)
   that found no critical or high issue. Open redirect: the `/500` page's `?returnTo=` accepted `/\evil.com`, which the
   browser resolves cross-origin; `ServerError` now resolves the target against the own origin and refuses any other origin

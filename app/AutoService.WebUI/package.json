@@ -15,7 +15,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.1",
     "@tanstack/react-query-persist-client": "^5.108.1",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "i18next": "^27.2.2",
     "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.76.0",
