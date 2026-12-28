@@ -5,13 +5,16 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Aspire](https://img.shields.io/badge/Orchestration-.NET_Aspire-512BD4?style=flat&logo=dotnet&logoColor=white)
+![License](https://img.shields.io/badge/License-All_Rights_Reserved-red?style=flat)
 
 Az ARSM autószervizeknek készült ütemező és műhelykezelő alkalmazás: a szerelők és az adminok egy reszponzív
 felületen kezelik az időpontokat, vállalják a munkákat, áraznak és árajánlatot küldenek.
 
 English version: [README.md](README.md)
 
-## Funkciók
+---
+
+## ✨ Funkciók
 
 - Időpont-felvétel, havi naptár és napi nézet, munka vállalása és kiosztása, élő frissítés (SSE)
 - Ügyfelek és járművek javítási előzményekkel
@@ -20,7 +23,9 @@ English version: [README.md](README.md)
 - Cégeredmény évre és hónapra
 - Szerelő és admin szerepkör, admin jelszó-visszaállítás, fiókzárolás, CSRF-védelem és kéréskorlátok
 
-## Technológia
+---
+
+## 🛠️ Technológia
 
 | Réteg | Technológiák |
 | ----- | ------------ |
@@ -29,7 +34,9 @@ English version: [README.md](README.md)
 | Adatok | PostgreSQL, S3-kompatibilis objektumtár (helyben RustFS) |
 | Orkesztráció | .NET Aspire (`app/AutoService.AppHost`) |
 
-## A repó felépítése
+---
+
+## 📂 A repó felépítése
 
 | Útvonal | Tartalom |
 | ------- | -------- |
@@ -40,7 +47,9 @@ English version: [README.md](README.md)
 | `scripts` | `validate.py` kapu, `pre-push.py`, helyi tesztfuttató |
 | `deploy` | A konténerképek fájljai (API, WebUI Nginx-szel) és a tokenkapu |
 
-## Helyi futtatás
+---
+
+## ⚙️ Helyi futtatás
 
 Előfeltételek: .NET 10 SDK, Node.js 24+, Python 3.12+, Docker Desktop.
 
@@ -61,7 +70,9 @@ cd app && dotnet run --project AutoService.AppHost
 
 Az AppHost elindítja a PostgreSQL-t, a RustFS-t, az API-t és a Vite fejlesztői szervert a beinjektált `VITE_API_URL`-lel.
 
-## Ellenőrzések és tesztek
+---
+
+## 🧪 Ellenőrzések és tesztek
 
 | Mit | Parancs |
 | --- | ------- |
@@ -78,7 +89,9 @@ Minden push lefuttatja a push előtti kaput; a GitHub Actions megismétli (`.git
 azokra az útvonalakra, amelyeket a változás érint; a CI E2E csak a diffhez kiválasztott spec-eket futtatja, a HTTP- és SQL-tesztek eldobható konténereken futnak. A tesztjelentések szűrt formában a `tests/.artifacts/` mappába kerülnek.
 A jobok a tulajdonos gépén futnak, amíg az be van kapcsolva, különben a GitHub runnerein.
 
-## Kiadás
+---
+
+## 📦 Kiadás
 
 Így jut ki egy változás:
 
@@ -89,7 +102,9 @@ A jobok a tulajdonos gépén futnak, amíg az be van kapcsolva, különben a Git
 
 A függőségeket kézzel, a `.claude/skills/dependency-upgrade/SKILL.md` szerint frissítjük, ugyanezen az úton.
 
-## Konfiguráció és titkok
+---
+
+## 🔧 Konfiguráció és titkok
 
 - Titok nem kerül gitbe: az API-beállítások az `appsettings.Local.json`-ban, a tesztértékek a `tests/.env`-ben és a
   `.secrets`-ben, az MCP-, kapu- és céges fejléc-értékek a gyökér `.env`-ben vannak; mindegyikhez van követett sablon
@@ -98,13 +113,19 @@ A függőségeket kézzel, a `.claude/skills/dependency-upgrade/SKILL.md` szerin
   (a kéréskorlátok, a kitiltások és a munkamenet-határidők folyamaton belüliek).
 - Az AI SQL-eszközei a csak olvasó `ai_agent_test_user` felhasználót használják (csak `SELECT`).
 
-## MI-támogatott fejlesztés
+---
+
+## 🤖 MI-támogatott fejlesztés
 
 A repót Claude Code-dal fejlesztjük. A szabályok a `CLAUDE.md` és a területi `CLAUDE.md` fájlokban vannak; a nagyobb
 feladatok az `arsm-chain` munkafolyamaton (`.claude/workflows/arsm-chain.js`) futnak: egy orchestrator munkacsomagokra
 bontja a feladatot, az ágensek párhuzamosan implementálják és átnézik őket a trirouter által választott modelleken,
 majd lefut a `validate.py` kapu és a diffhez illő tesztek.
 
-## Licenc
+---
 
-A repó nem MIT-licences. Lásd [LICENSE.md](LICENSE.md): egyedi szerzői jogi nyilatkozat és akadémiai felhasználási szabályzat.
+## 📄 Licenc
+
+Copyright (c) Hajdú Patrik Zsolt. Minden jog fenntartva.
+
+A projekt kizárólag bemutatási és portfólió célra publikus; bármely részének tanulmányi feladat megoldásaként való felhasználása szigorúan tilos. A teljes feltételek: [LICENSE.md](LICENSE.md).

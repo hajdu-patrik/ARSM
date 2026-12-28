@@ -5,13 +5,16 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Aspire](https://img.shields.io/badge/Orchestration-.NET_Aspire-512BD4?style=flat&logo=dotnet&logoColor=white)
+![License](https://img.shields.io/badge/License-All_Rights_Reserved-red?style=flat)
 
 ARSM is a workshop scheduling and operations app for auto service teams: mechanics and admins
 organize appointments, claim work, price jobs and send quotes in one responsive dashboard.
 
 Hungarian version: [README(HU).md](README(HU).md)
 
-## Features
+---
+
+## ✨ Features
 
 - Appointment intake, monthly calendar and day view, claim/assign flows, live updates (SSE)
 - Customers and vehicles with repair history
@@ -20,7 +23,9 @@ Hungarian version: [README(HU).md](README(HU).md)
 - Company results by year and month
 - Mechanic and admin roles, admin password reset, account lockout, CSRF and rate limits
 
-## Technology
+---
+
+## 🛠️ Technology Stack
 
 | Layer | Technologies |
 | ----- | ------------ |
@@ -29,7 +34,9 @@ Hungarian version: [README(HU).md](README(HU).md)
 | Data | PostgreSQL, S3-compatible object store (RustFS locally) |
 | Orchestration | .NET Aspire (`app/AutoService.AppHost`) |
 
-## Repository layout
+---
+
+## 📂 Repository Layout
 
 | Path | Content |
 | ---- | ------- |
@@ -40,7 +47,9 @@ Hungarian version: [README(HU).md](README(HU).md)
 | `scripts` | `validate.py` gate, `pre-push.py`, local test runner |
 | `deploy` | Container image files (API, WebUI with Nginx) and the token gate |
 
-## Run locally
+---
+
+## ⚙️ Run Locally
 
 Prerequisites: .NET 10 SDK, Node.js 24+, Python 3.12+, Docker Desktop.
 
@@ -61,7 +70,9 @@ cd app && dotnet run --project AutoService.AppHost
 
 The AppHost starts PostgreSQL, RustFS, the API and the Vite dev server with `VITE_API_URL` injected.
 
-## Checks and tests
+---
+
+## 🧪 Checks & Tests
 
 | What | Command |
 | ---- | ------- |
@@ -78,7 +89,9 @@ Every push runs the pre-push gate; GitHub Actions repeats it (`.github/workflows
 the paths a change touches; CI E2E runs only the specs selected for the diff, and the HTTP and SQL suites run on throwaway containers. Test reports go to `tests/.artifacts/` in sanitized form.
 The jobs run on the owner's machine while it is on, else on GitHub's runners.
 
-## Releases
+---
+
+## 📦 Releases
 
 How a change goes out:
 
@@ -89,7 +102,9 @@ How a change goes out:
 
 Dependencies are updated by hand following `.claude/skills/dependency-upgrade/SKILL.md`, along the same path.
 
-## Configuration and secrets
+---
+
+## 🔧 Configuration & Secrets
 
 - Secrets never go into git: API settings in `appsettings.Local.json`, test values in `tests/.env` and `.secrets`,
   MCP, gate and company letterhead values in the root `.env`; each has a tracked template (`*.template.json`, `*.example`).
@@ -97,13 +112,19 @@ Dependencies are updated by hand following `.claude/skills/dependency-upgrade/SK
   (rate limits, login bans and session cutoffs are in-process).
 - AI SQL tooling uses the read-only `ai_agent_test_user` (`SELECT` only).
 
-## AI-assisted development
+---
+
+## 🤖 AI-Assisted Development
 
 The repository is developed with Claude Code. The rules are in `CLAUDE.md` and the area `CLAUDE.md` files; larger tasks
 run through the `arsm-chain` workflow (`.claude/workflows/arsm-chain.js`): an orchestrator splits the task into work
 packages, agents implement and review them in parallel on models picked by the trirouter, then the `validate.py` gate
 and the tests matching the diff run.
 
-## License
+---
 
-This repository is not MIT-licensed. See [LICENSE.md](LICENSE.md) for the Custom Copyright Notice and Academic Use Policy.
+## 📄 License
+
+Copyright (c) Hajdú Patrik Zsolt. All rights reserved.
+
+Published for demonstration and portfolio purposes only. Using any part of this code as a solution for an academic assignment is strictly prohibited. See [LICENSE.md](LICENSE.md) for the full terms.

@@ -45,6 +45,10 @@ dates are ISO 8601. Every entry ends with a development-time / cost metrics line
   answers). ~$2.6-$5.2 (sonnet to opus, output-token-only estimate of 261k tokens; excludes input and cache tokens)._
 
 ### Changed
+- README and CI in the common style of the owner's projects (2026-12-28, owner request): `README.md` and `README(HU).md` get a
+  license badge, a separator and an emoji for every section and the common license text; `dotnet.yml` and `tests.yml` can also
+  be started by hand (`workflow_dispatch`). `validate.py --all --skip-build` and 341 script tests green.
+  _Dev time: ~4 min wall-clock (2026-12-28 10:47 to 10:51 +01:00). cost: not measured._
 - HTTP and SQL suites back in CI (2026-12-27, owner request; replaces that part of the 2026-11-28 entry below): the new
   `api-suites` job of `tests.yml` runs `pre-push.py --only api-suites` when the diff touches the backend, `tests/API/` or
   `tests/Database/` (new `suites` group of `ci-changes.py`). Accounts and passwords are made up for each run from
